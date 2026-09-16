@@ -114,8 +114,14 @@ export const runBacktest = ({
     .filter((result) => result.accepted)
     .map((result) => result.trade);
 
+  // The liquidation happens ON the last bar, which already has a sample. Pushing
+  // would give the curve two points on one timestamp, which the chart's setData
+  // rejects by throwing — blanking the page. Replace that sample instead.
   if (forcedExits.length > 0) {
-    equity.push({ time: candleTime, equity: Number(broker.getSummary().equity) });
+    const closed = { time: candleTime, equity: Number(broker.getSummary().equity) };
+
+    if (equity.at(-1)?.time === candleTime) equity[equity.length - 1] = closed;
+    else equity.push(closed);
   }
 
   const elapsedMs = Number(process.hrtime.bigint() - startedAt) / 1e6;

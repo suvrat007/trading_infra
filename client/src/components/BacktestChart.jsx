@@ -36,7 +36,7 @@ const BacktestChartImpl = ({ equity = [], benchmark = [] }) => {
     if (points.length > 0) chartRef.current?.timeScale().fitContent();
   }, [equity, benchmark]);
 
-  return <div ref={containerRef} className="backtest__chart" />;
+  return <div ref={containerRef} className="bt__equity" />;
 };
 
 export const BacktestChart = memo(BacktestChartImpl);

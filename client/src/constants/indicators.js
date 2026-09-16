@@ -43,8 +43,6 @@ export const PANEL_DEFINITIONS = [
     id: 'rsi',
     paneIndex: 1,
     label: 'RSI 14',
-    height: 120,
-
     // RSI is bounded 0-100 by construction, so the scale is pinned rather than
     // autoscaled. Let it autoscale and the 70/30 lines drift around the pane
     // as the data range changes, which destroys the whole point of fixed
@@ -64,8 +62,6 @@ export const PANEL_DEFINITIONS = [
     id: 'macd',
     paneIndex: 2,
     label: 'MACD 12/26/9',
-    height: 120,
-
     // Histogram is declared FIRST so the two lines draw on top of the bars.
     series: [
       {

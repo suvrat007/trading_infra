@@ -1,6 +1,7 @@
 import { memo, useState } from 'react';
 import { useBacktest } from '../hooks/useBacktest.js';
 import { BacktestChart } from './BacktestChart.jsx';
+import { BacktestTradeChart } from './BacktestTradeChart.jsx';
 
 const pct = (value) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
 const money = (value) => Number(value).toLocaleString(undefined, {
@@ -15,57 +16,59 @@ const Stat = ({ label, value, tone }) => (
   </div>
 );
 
+const Field = ({ label, wide, children }) => (
+  <label className={`bt__field${wide ? ' bt__field--wide' : ''}`}>
+    <span className="bt__label">{label}</span>
+    {children}
+  </label>
+);
+
 const Results = ({ result }) => {
   const m = result.metrics;
   const beat = result.benchmark ? m.totalReturnPercent - result.benchmark.totalReturnPercent : null;
 
   return (
-    <>
+    <div className="bt__results">
       <div className="stats">
         <Stat label="net profit" value={money(m.netProfit)} tone={Number(m.netProfit) >= 0 ? 'up' : 'down'} />
         <Stat label="return" value={pct(m.totalReturnPercent)} tone={m.totalReturnPercent >= 0 ? 'up' : 'down'} />
         <Stat label="max drawdown" value={`-${m.maxDrawdown.percent.toFixed(2)}%`} tone="down" />
         <Stat label="sharpe" value={m.sharpe.toFixed(2)} />
+        <Stat label="profit factor" value={Number.isFinite(m.profitFactor) ? m.profitFactor.toFixed(2) : '∞'} />
         <Stat label="trades" value={`${m.tradeCount}`} />
         <Stat label="win rate" value={`${m.winRatePercent.toFixed(0)}%`} />
-        <Stat label="profit factor" value={Number.isFinite(m.profitFactor) ? m.profitFactor.toFixed(2) : '∞'} />
         <Stat label="exposure" value={`${m.exposurePercent.toFixed(0)}%`} />
         <Stat label="avg hold" value={days(m.averageHoldMs)} />
         <Stat label="costs paid" value={money(m.costsPaid)} tone="down" />
       </div>
 
-      <BacktestChart equity={result.equity} benchmark={result.benchmarkEquity} />
-
-      {result.benchmark && (
-        <p className="panel__note">
-          buy &amp; hold {pct(result.benchmark.totalReturnPercent)}
-          {beat !== null && <> · strategy <strong>{pct(beat)}</strong> vs doing nothing</>}
-        </p>
-      )}
-
       {result.warnings?.map((warning, i) => <p key={i} className="panel__error">{warning}</p>)}
 
-      {result.trades.length > 0 && (
-        <div className="blotter">
-          <table className="blotter__table">
-            <thead>
-              <tr><th>opened</th><th>closed</th><th>entry</th><th>exit</th><th>pnl</th></tr>
-            </thead>
-            <tbody>
-              {result.trades.map((t) => (
-                <tr key={t.id}>
-                  <td>{new Date(Number(t.openedAt)).toISOString().slice(0, 10)}</td>
-                  <td>{new Date(Number(t.closedAt)).toISOString().slice(0, 10)}</td>
-                  <td>{Number(t.entryPrice).toFixed(2)}</td>
-                  <td>{Number(t.exitPrice).toFixed(2)}</td>
-                  <td className={Number(t.pnl) >= 0 ? 'up' : 'down'}>{money(t.pnl)}</td>
-                </tr>
-              ))}
-            </tbody>
-          </table>
+      <div className="bt__split">
+        <div className="bt__chartbox">
+          <div className="bt__chartbar">
+            <span className="bt__legend"><i className="dot dot--price" /> price</span>
+            <span className="bt__legend">&#9650; entry</span>
+            <span className="bt__legend">&#9660; exit, coloured by result</span>
+            <span className="bt__verdict">{result.trades.length} trades</span>
+          </div>
+          <BacktestTradeChart candles={result.candles} trades={result.trades} />
         </div>
-      )}
-    </>
+
+        <div className="bt__side">
+          <div className="bt__chartbar">
+            <span className="bt__legend"><i className="dot dot--equity" /> strategy</span>
+            <span className="bt__legend"><i className="dot dot--bench" /> buy &amp; hold {result.benchmark ? pct(result.benchmark.totalReturnPercent) : ''}</span>
+            {beat !== null && (
+              <span className={`bt__verdict${beat >= 0 ? ' bt__verdict--up' : ' bt__verdict--down'}`}>
+                {pct(beat)}
+              </span>
+            )}
+          </div>
+          <BacktestChart equity={result.equity} benchmark={result.benchmarkEquity} />
+        </div>
+      </div>
+    </div>
   );
 };
 
@@ -90,13 +93,21 @@ const BacktestPanelImpl = ({ strategies = [], timeframes = [] }) => {
 
     run({
       strategyId: Number(strategyId),
-      // Blank means "whatever the strategy declares".
-      interval: interval || undefined,
+      interval: interval || undefined,   // blank = whatever the strategy declares
       startingBalance: Number(balance).toFixed(2),
       feeBps: Number(feeBps),
       slippageBps: Number(slippageBps),
     });
   };
+
+  if (strategies.length === 0) {
+    return (
+      <section className="panel panel--backtest">
+        <h2 className="panel__title">Backtest</h2>
+        <p className="panel__empty">Save a strategy first, then backtest it here.</p>
+      </section>
+    );
+  }
 
   return (
     <section className="panel panel--backtest">
@@ -105,57 +116,42 @@ const BacktestPanelImpl = ({ strategies = [], timeframes = [] }) => {
         {running && <span className="badge badge--on">running…</span>}
       </div>
 
-      {strategies.length === 0 ? (
-        <p className="panel__empty">Save a strategy first, then backtest it here.</p>
-      ) : (
-        <form className="form" onSubmit={submit}>
-          <label className="field">
-            <span className="field__label">strategy</span>
-            <select className="field__input" value={strategyId} disabled={running}
-              onChange={(e) => setStrategyId(e.target.value)}>
-              <option value="">choose…</option>
-              {strategies.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
-            </select>
-          </label>
+      <form className="bt__form" onSubmit={submit}>
+        <Field label="strategy" wide>
+          <select className="field__input" value={strategyId} disabled={running}
+            onChange={(e) => setStrategyId(e.target.value)}>
+            <option value="">choose…</option>
+            {strategies.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </Field>
 
-          <div className="backtest__row">
-            <label className="field">
-              <span className="field__label">timeframe</span>
-              <select className="field__input" value={interval} disabled={running}
-                onChange={(e) => setInterval(e.target.value)}>
-                <option value="">{selected ? selected.document.timeframe : 'default'}</option>
-                {timeframes.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
-              </select>
-            </label>
+        <Field label="timeframe">
+          <select className="field__input" value={interval} disabled={running}
+            onChange={(e) => setInterval(e.target.value)}>
+            <option value="">{selected ? selected.document.timeframe : 'default'}</option>
+            {timeframes.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
+          </select>
+        </Field>
 
-            <label className="field">
-              <span className="field__label">balance</span>
-              <input className="field__input" type="number" value={balance} disabled={running}
-                onChange={(e) => setBalance(e.target.value)} />
-            </label>
-          </div>
+        <Field label="balance">
+          <input className="field__input" type="number" value={balance} disabled={running}
+            onChange={(e) => setBalance(e.target.value)} />
+        </Field>
 
-          <div className="backtest__row">
-            <label className="field">
-              <span className="field__label">fee bps</span>
-              <input className="field__input" type="number" value={feeBps} disabled={running}
-                onChange={(e) => setFeeBps(e.target.value)} />
-            </label>
+        <Field label="fee bps">
+          <input className="field__input" type="number" value={feeBps} disabled={running}
+            onChange={(e) => setFeeBps(e.target.value)} />
+        </Field>
 
-            <label className="field">
-              <span className="field__label">slippage bps</span>
-              <input className="field__input" type="number" value={slippageBps} disabled={running}
-                onChange={(e) => setSlippageBps(e.target.value)} />
-            </label>
-          </div>
+        <Field label="slippage bps">
+          <input className="field__input" type="number" value={slippageBps} disabled={running}
+            onChange={(e) => setSlippageBps(e.target.value)} />
+        </Field>
 
-          <div className="form__actions">
-            <button type="submit" className="btn btn--primary" disabled={running || !selected}>
-              {running ? 'Running…' : 'Run backtest'}
-            </button>
-          </div>
-        </form>
-      )}
+        <button type="submit" className="btn btn--primary bt__run" disabled={running || !selected}>
+          {running ? 'Running…' : 'Run backtest'}
+        </button>
+      </form>
 
       {error && <p className="panel__error">{error}</p>}
       {result && <Results result={result} />}

@@ -6,6 +6,14 @@ export const CHART_OPTIONS = {
     background: { color: '#0e1116' },
     textColor: '#a9b1ba',
     attributionLogo: false,
+
+    // The default separator is a light navy that reads as a bright white rule
+    // on this background. Matched to the grid so an empty pane is invisible.
+    panes: {
+      enableResize: true,
+      separatorColor: '#1b212b',
+      separatorHoverColor: 'rgba(169, 177, 186, 0.25)',
+    },
   },
   grid: {
     vertLines: { color: '#1b212b' },
@@ -28,6 +36,20 @@ export const CANDLESTICK_OPTIONS = {
   borderDownColor: '#e0413e',
   wickUpColor: '#26a15e',
   wickDownColor: '#e0413e',
+};
+
+/**
+ * Pane sizing, as stretch factors rather than pixels.
+ *
+ * setHeight() clamps to a 30px minimum and converts to a stretch factor using
+ * the pane's CURRENT pixel height — which is garbage before the container has
+ * been measured, so the panes came back oversized on the first real layout.
+ * Stretch factors are proportional and resolution-independent.
+ */
+export const PANE_STRETCH = {
+  price: 3,
+  panel: 1,
+  collapsed: 0.0001, // not 0: kept nominal so the pane still exists to restore
 };
 
 // Price formatting: BTCUSDT trades with 2 decimals of practical significance.
@@ -76,13 +98,23 @@ export const MARKER_STYLE = {
 };
 
 /** Backtest equity chart: strategy vs buy-and-hold, with drawdown beneath. */
+/** Price over the backtested range. Sized by its container, not a fixed height. */
+export const BACKTEST_PRICE_CHART_OPTIONS = {
+  autoSize: true,
+  layout: { background: { color: 'transparent' }, textColor: '#8b94a7', attributionLogo: false },
+  grid: { vertLines: { visible: false }, horzLines: { color: '#1b2029' } },
+  rightPriceScale: { borderColor: '#252b38' },
+  timeScale: { borderColor: '#252b38', timeVisible: true },
+  crosshair: { mode: 0 },
+};
+
 export const BACKTEST_CHART_OPTIONS = {
   layout: { background: { color: 'transparent' }, textColor: '#8b94a7', attributionLogo: false },
   grid: { vertLines: { visible: false }, horzLines: { color: '#1b2029' } },
   rightPriceScale: { borderColor: '#252b38' },
   timeScale: { borderColor: '#252b38', timeVisible: false },
   crosshair: { mode: 0 },
-  height: 260,
+  autoSize: true,
 };
 
 export const EQUITY_SERIES_OPTIONS = {

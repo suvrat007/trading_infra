@@ -55,6 +55,19 @@ const main = async () => {
       }))
     : [];
 
+  // The bars the backtest actually traded, so the client can draw the trades on
+  // price rather than listing them. OHLC only — the indicator series would
+  // double the payload and the chart does not draw them here.
+  const priceCandles = downsample(
+    data.candles.slice(data.startIndex).map((candle) => ({
+      time: Number(candle.open_time),
+      open: Number(candle.open),
+      high: Number(candle.high),
+      low: Number(candle.low),
+      close: Number(candle.close),
+    }))
+  );
+
   return {
     symbol: result.symbol,
     interval: result.interval,
@@ -74,6 +87,7 @@ const main = async () => {
     equity: downsample(result.equity),
     benchmarkEquity: downsample(benchmarkEquity),
     equityPoints: result.equity.length,
+    candles: priceCandles,
   };
 };
 

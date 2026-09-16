@@ -10,6 +10,7 @@ import {
   CANDLESTICK_OPTIONS,
   CHART_OPTIONS,
   MARKER_STYLE,
+  PANE_STRETCH,
   PRICE_FORMAT,
 } from '../constants/chart.js';
 import {
@@ -100,12 +101,14 @@ const CandleChartImpl = forwardRef(function CandleChart(_props, ref) {
       }
     }
 
-    // Panes only exist once a series has been added to them.
+    // Panes only exist once a series has been added to them. Sized by stretch
+    // factor, collapsed by default — the visibility effect opens whichever
+    // panels are actually switched on, right after this.
     const panes = chart.panes();
+    panes[PRICE_PANE]?.setStretchFactor(PANE_STRETCH.price);
+
     for (const panel of PANEL_DEFINITIONS) {
-      if (panel.height && panes[panel.paneIndex]) {
-        panes[panel.paneIndex].setHeight(panel.height);
-      }
+      panes[panel.paneIndex]?.setStretchFactor(PANE_STRETCH.collapsed);
     }
 
     chartRef.current = chart;
@@ -127,6 +130,14 @@ const CandleChartImpl = forwardRef(function CandleChart(_props, ref) {
   }, []);
 
   useImperativeHandle(ref, () => ({
+    /**
+     * Re-measure after the chart has been hidden. A display:none container
+     * reports 0x0 to the ResizeObserver, so the chart can come back sized wrong.
+     */
+    fit() {
+      chartRef.current?.timeScale().fitContent();
+    },
+
     /**
      * Replace everything — initial load and post-reconnect backfill.
      * Indicators are optional: candles still render if the backend could not
@@ -223,19 +234,14 @@ const CandleChartImpl = forwardRef(function CandleChart(_props, ref) {
 
       // A hidden overlay simply disappears from the price pane. A hidden PANEL
       // would leave its pane behind as an empty band with an axis, so the pane
-      // is collapsed too and restored to its configured height when shown.
+      // is collapsed to nothing and restored when shown.
       const panel = PANEL_DEFINITIONS.find((definition) => definition.id === groupId);
       if (!panel) return;
 
       const pane = chartRef.current?.panes()[panel.paneIndex];
       if (!pane) return;
 
-      try {
-        pane.setHeight(visible ? panel.height : 0);
-      } catch {
-        // Some versions clamp pane height to a minimum. Losing the collapse is
-        // cosmetic; it must not break the toggle.
-      }
+      pane.setStretchFactor(visible ? PANE_STRETCH.panel : PANE_STRETCH.collapsed);
     },
   }), []);
 

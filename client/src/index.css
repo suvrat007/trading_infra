@@ -83,14 +83,22 @@ body {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 1fr 22rem;
+  /* 26rem, not 22: a condition row is five controls wide and was wrapping. */
+  grid-template-columns: 1fr 26rem;
 }
 
 .dashboard__main {
   min-width: 0;
+  min-height: 0;
   display: grid;
-  grid-template-rows: 1fr 11rem;
+  /* One row by default: whatever is in here fills the column. The second row
+     used to hold the PnL chart, which now lives on the Account page — leaving
+     it behind left an 11rem dead strip under the candles. */
+  grid-template-rows: 1fr;
 }
+
+/* Account page: equity curve on top, blotter taking the rest. */
+.dashboard__main--split { grid-template-rows: minmax(14rem, 40%) 1fr; }
 
 .dashboard__side {
   border-left: 1px solid var(--border);
@@ -535,3 +543,142 @@ body {
 
 .blotter__table td.up { color: var(--green, #26a15e); }
 .blotter__table td.down { color: var(--red, #e0413e); }
+
+/* Page navigation ----------------------------------------------------------
+   Three flat views, hash-routed. Sits in the header between the symbol and
+   the connection status. */
+.pagenav { display: flex; gap: 2px; align-items: center; }
+
+/* Background highlight rather than an underline: the header has its own
+   bottom border, and a tab underline never lines up with it. */
+.pagenav__tab {
+  font: 500 12px/1 ui-monospace, SFMono-Regular, Menlo, monospace;
+  letter-spacing: 0.03em;
+  color: var(--text-dim, #8b94a7);
+  background: transparent;
+  border: 1px solid transparent;
+  border-radius: 3px;
+  padding: 6px 12px;
+  cursor: pointer;
+  transition: color 120ms ease, background-color 120ms ease, border-color 120ms ease;
+}
+
+.pagenav__tab:hover { color: var(--text, #e6e9ef); border-color: var(--border, #252b38); }
+
+.pagenav__tab--on,
+.pagenav__tab--on:hover {
+  color: #0e1117;
+  background: var(--accent, #f0b429);
+  border-color: var(--accent, #f0b429);
+}
+
+.pagenav__tab:focus-visible { outline: 2px solid var(--accent, #f0b429); outline-offset: -2px; }
+
+.page { padding: 0; }
+.page__empty {
+  font-size: 13px; color: var(--text-dim, #8b94a7);
+  padding: 10px 12px; margin: 0 0 10px;
+  border: 1px dashed var(--border, #252b38); border-radius: 3px;
+}
+.page__empty a { color: var(--accent, #f0b429); }
+
+
+/* Views ---------------------------------------------------------------------
+   All three pages stay mounted; only one is visible. `hidden` alone loses to
+   `display: grid` on a descendant, so it has to be forced. */
+[hidden] { display: none !important; }
+
+.view {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+/* Backtest page -------------------------------------------------------------
+   A full-width view, not a sidebar card: the controls sit on one line, the
+   stats span the width, and the charts get the rest. */
+.panel--backtest {
+  max-height: none;
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  border-bottom: none;
+}
+
+.bt__form {
+  display: grid;
+  grid-template-columns: minmax(14rem, 2fr) repeat(4, minmax(7rem, 1fr)) auto;
+  gap: 0.6rem;
+  align-items: end;
+}
+
+/* Label ABOVE the input, so every column shares one baseline. The sidebar's
+   side-by-side `.field` grid put each column's input at a different x. */
+.bt__field { display: flex; flex-direction: column; gap: 0.25rem; min-width: 0; }
+.bt__label {
+  font: 9.5px ui-monospace, Menlo, monospace;
+  letter-spacing: 0.09em; text-transform: uppercase;
+  color: var(--text-dim, #8b94a7);
+}
+.bt__run { flex: 0 0 auto; padding: 0.42rem 1.2rem; white-space: nowrap; }
+
+@media (max-width: 1100px) {
+  .bt__form { grid-template-columns: repeat(2, 1fr); }
+  .bt__field--wide { grid-column: 1 / -1; }
+  .bt__run { grid-column: 1 / -1; }
+}
+
+.bt__results { display: flex; flex-direction: column; gap: 0.8rem; margin-top: 0.4rem; }
+
+.bt__results .stats { grid-template-columns: repeat(5, 1fr); margin: 0; }
+
+@media (max-width: 1100px) { .bt__results .stats { grid-template-columns: repeat(2, 1fr); } }
+
+/* Price with trade markers gets the room; equity and drawdown sit beside it. */
+.bt__split { display: grid; grid-template-columns: 1fr minmax(20rem, 28rem); gap: 0.8rem; }
+@media (max-width: 1250px) { .bt__split { grid-template-columns: 1fr; } }
+
+.bt__chartbox, .bt__side {
+  display: flex; flex-direction: column; gap: 0.4rem;
+  border: 1px solid var(--border); border-radius: 3px; padding: 0.6rem;
+}
+
+.bt__chart { width: 100%; height: 420px; }
+.bt__equity { width: 100%; height: 260px; }
+
+.bt__chartbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; font-size: 0.72rem; color: var(--text-dim, #8b94a7); }
+.bt__legend { display: inline-flex; align-items: center; gap: 0.35rem; }
+.dot { width: 9px; height: 2px; display: inline-block; }
+.dot--equity { background: #f0b429; }
+.dot--bench { background: #5b6577; }
+.dot--price { background: #26a15e; }
+
+.bt__verdict { margin-left: auto; font-weight: 600; }
+.bt__verdict--up { color: var(--green, #26a15e); }
+.bt__verdict--down { color: var(--red, #e0413e); }
+
+/* Render crash --------------------------------------------------------------
+   Shown by ErrorBoundary instead of a black screen. */
+.crash {
+  margin: 1.2rem;
+  padding: 1rem 1.2rem;
+  border: 1px solid var(--red, #e0413e);
+  border-radius: 3px;
+  background: rgba(224, 65, 62, 0.06);
+  display: flex;
+  flex-direction: column;
+  gap: 0.6rem;
+  align-items: flex-start;
+}
+.crash__title { margin: 0; font-size: 0.95rem; color: var(--red, #e0413e); }
+.crash__message { margin: 0; font-size: 0.85rem; color: var(--text, #e6e9ef); }
+.crash__stack {
+  margin: 0; max-width: 100%; overflow-x: auto;
+  font: 11px ui-monospace, Menlo, monospace;
+  color: var(--text-dim, #8b94a7);
+  background: var(--bg, #0e1117);
+  border: 1px solid var(--border, #252b38);
+  padding: 0.6rem 0.7rem;
+}
+.crash .btn { flex: 0 0 auto; }
