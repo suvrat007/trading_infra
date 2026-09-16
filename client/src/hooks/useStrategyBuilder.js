@@ -19,7 +19,7 @@ import {
 const VALIDATE_DEBOUNCE_MS = 400;
 
 /** Draft state for the rule builder, plus the saved-strategy list. */
-export function useStrategyBuilder({ timeframe = '1m' } = {}) {
+export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
   const [saved, setSaved] = useState([]);
   const [draft, setDraft] = useState(() => emptyDraft(timeframe));
   const [editingId, setEditingId] = useState(null);
@@ -110,6 +110,7 @@ export function useStrategyBuilder({ timeframe = '1m' } = {}) {
       const result = await action();
       setStatus({ kind: 'ok', message: successMessage });
       await refresh();
+      onChanged?.();
       return result;
     } catch (err) {
       setStatus({ kind: 'error', message: err.message });
@@ -118,7 +119,7 @@ export function useStrategyBuilder({ timeframe = '1m' } = {}) {
     } finally {
       setBusy(false);
     }
-  }, [refresh]);
+  }, [refresh, onChanged]);
 
   const save = useCallback(async () => {
     const document = draftToDocument(draft);

@@ -71,24 +71,18 @@ export const partitionFor = (id) => {
 };
 
 /**
- * Retention, in bars, per timeframe.
+ * Bars kept per timeframe — the SAME target everywhere, so switching timeframe
+ * always shows a full window. 5,000 x 5 series x ~265 bytes is under 7 MB.
  *
- * A flat cap would be wrong in both directions: 5,000 one-minute bars is 3.5
- * days, while 5,000 daily bars is 13 years of history that will never exist.
- * These give each timeframe a useful window, and the whole set is under 12,000
- * rows per symbol — a few megabytes.
- *
- *   1m    5,000 bars = 3.5 days       1h   2,000 bars = 83 days
- *   5m    3,000 bars = 10 days        1d   1,000 bars = 2.7 years
- *   15m   3,000 bars = 31 days
+ * 1d is the practical exception: 5,000 daily bars is 13.7 years and BTCUSDT
+ * only lists from Aug 2017, so it settles at whatever the exchange has.
+ * history.js detects that and stops asking.
  */
-export const RETENTION_BY_TIMEFRAME = Object.freeze({
-  '1m': 5_000,
-  '5m': 3_000,
-  '15m': 3_000,
-  '1h': 2_000,
-  '1d': 1_000,
-});
+export const TARGET_CANDLES = Number(process.env.TARGET_CANDLES || 5_000);
+
+export const RETENTION_BY_TIMEFRAME = Object.freeze(
+  Object.fromEntries(TIMEFRAME_IDS.map((id) => [id, TARGET_CANDLES]))
+);
 
 /**
  * Every timeframe must retain at least this many bars, or the parts of the
@@ -96,4 +90,4 @@ export const RETENTION_BY_TIMEFRAME = Object.freeze({
  * layer allows up to MAX_CANDLE_LIMIT, and a cold start backfills
  * COLD_START_CANDLES. Enforced at boot in constants/retention.js.
  */
-export const retentionFor = (id) => RETENTION_BY_TIMEFRAME[id] ?? 5_000;
+export const retentionFor = (id) => RETENTION_BY_TIMEFRAME[id] ?? TARGET_CANDLES;

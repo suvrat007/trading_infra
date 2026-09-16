@@ -9,6 +9,7 @@ import { candlesRouter } from './routes/candles.js';
 import { strategyRouter } from './routes/strategy.js';
 import { timeframesRouter } from './routes/timeframes.js';
 import { strategiesRouter } from './routes/strategies.js';
+import { backtestRouter } from './routes/backtest.js';
 import { healthRouter } from './routes/health.js';
 
 export const createApp = () => {
@@ -29,6 +30,7 @@ export const createApp = () => {
   app.use(API_PREFIX, strategyRouter);
   app.use(API_PREFIX, timeframesRouter);
   app.use(API_PREFIX, strategiesRouter);
+  app.use(API_PREFIX, backtestRouter);
 
   // Order matters: these must be registered last.
   app.use(notFoundHandler);

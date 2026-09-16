@@ -74,3 +74,38 @@ export const MARKER_STYLE = {
   BUY: { position: 'belowBar', color: '#26a15e', shape: 'arrowUp', text: 'B' },
   SELL: { position: 'aboveBar', color: '#e0413e', shape: 'arrowDown', text: 'S' },
 };
+
+/** Backtest equity chart: strategy vs buy-and-hold, with drawdown beneath. */
+export const BACKTEST_CHART_OPTIONS = {
+  layout: { background: { color: 'transparent' }, textColor: '#8b94a7', attributionLogo: false },
+  grid: { vertLines: { visible: false }, horzLines: { color: '#1b2029' } },
+  rightPriceScale: { borderColor: '#252b38' },
+  timeScale: { borderColor: '#252b38', timeVisible: false },
+  crosshair: { mode: 0 },
+  height: 260,
+};
+
+export const EQUITY_SERIES_OPTIONS = {
+  lineColor: '#f0b429',
+  topColor: 'rgba(240,180,41,0.22)',
+  bottomColor: 'rgba(240,180,41,0.01)',
+  lineWidth: 2,
+  priceLineVisible: false,
+};
+
+export const BENCHMARK_SERIES_OPTIONS = {
+  color: '#5b6577',
+  lineWidth: 1,
+  lineStyle: 2,
+  priceLineVisible: false,
+  lastValueVisible: false,
+};
+
+export const DRAWDOWN_SERIES_OPTIONS = {
+  lineColor: '#e0413e',
+  topColor: 'rgba(224,65,62,0.02)',
+  bottomColor: 'rgba(224,65,62,0.25)',
+  lineWidth: 1,
+  priceLineVisible: false,
+  lastValueVisible: false,
+};

@@ -15,9 +15,13 @@ import {
  * Long only, one position per symbol, perfect instant fills.
  */
 export class PaperBroker {
-  constructor({ startingBalance = STARTING_BALANCE } = {}) {
+  /** `clock` is injectable so a backtest stamps trades with the candle's time,
+   *  not the wall clock — otherwise two identical runs differ. */
+  constructor({ startingBalance = STARTING_BALANCE, clock = Date.now } = {}) {
     this.startingBalance = parseMoney(startingBalance);
     if (this.startingBalance < 0n) throw new TypeError('startingBalance cannot be negative');
+
+    this.clock = clock;
 
     this.cash = this.startingBalance;
     this.positions = new Map();
@@ -66,7 +70,7 @@ export class PaperBroker {
 
     this.cash -= cost;
 
-    const position = { symbol, quantity, entryPrice: priceScaled, openedAt: Date.now() };
+    const position = { symbol, quantity, entryPrice: priceScaled, openedAt: this.clock() };
     this.positions.set(symbol, position);
 
     return {
@@ -102,7 +106,7 @@ export class PaperBroker {
       exitPrice: priceScaled,
       pnl,
       openedAt: position.openedAt,
-      closedAt: Date.now(),
+      closedAt: this.clock(),
     };
     this.trades.push(trade);
 

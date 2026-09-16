@@ -4,6 +4,8 @@ import { PORT, SHUTDOWN_TIMEOUT_MS } from './constants/http.js';
 import { LOG_APP } from './constants/logging.js';
 import { startAuditSchedule, stopAuditSchedule } from './audit.js';
 import { runBackfillAll } from './backfill.js';
+import { backfillHistory } from './history.js';
+import { seedExampleStrategies } from './utils/strategies/seed.js';
 import { startContinuityWatch, stopContinuityWatch } from './continuity.js';
 import { candles, startIngest, stopIngest } from './ingest.js';
 import { startIndicatorEngine, stopIndicatorEngine } from './indicatorEngine.js';
@@ -34,6 +36,11 @@ const server = app.listen(PORT, () => {
 //
 // Repair has three triggers: reconnect, a gap in the live stream, and a
 // scheduled audit. All converge on the same idempotent backfill.
+// Examples first, so the builder is never an empty form on a fresh install.
+await seedExampleStrategies().catch((err) =>
+  console.error(`${LOG_APP} could not seed examples:`, err.message)
+);
+
 const enrichedCandles = startIndicatorEngine(candles);
 
 // Watches the RAW stream: a missing candle is an ingestion problem, and
@@ -63,7 +70,15 @@ if (ENGINE_ENABLED) {
   }
 }
 
-startIngest({ onConnect: () => runBackfillAll() });
+// Repair gaps first, then deepen history to the target. Order matters: the
+// gap sweep needs a seeded series, and deepening a series with holes in it
+// would just make a bigger holey series.
+startIngest({
+  onConnect: async () => {
+    await runBackfillAll();
+    await backfillHistory();
+  },
+});
 startAuditSchedule();
 
 let shuttingDown = false;

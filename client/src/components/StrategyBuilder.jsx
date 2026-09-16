@@ -88,8 +88,8 @@ const Section = ({ side, title, hint, section, errors, indicators, builder }) =>
  * Builds a rule strategy from the indicators the server says it computes.
  * Nothing here is hardcoded — remove an indicator server-side and it vanishes.
  */
-const StrategyBuilderImpl = ({ indicators = [], timeframes = [], timeframe = '1m' }) => {
-  const builder = useStrategyBuilder({ timeframe });
+const StrategyBuilderImpl = ({ indicators = [], timeframes = [], timeframe = '1m', onChanged }) => {
+  const builder = useStrategyBuilder({ timeframe, onChanged });
   const { draft, status, rowErrors } = builder;
 
   return (

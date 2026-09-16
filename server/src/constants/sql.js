@@ -200,6 +200,7 @@ export const SQL_PRUNE_CANDLES = `
  * running. Grouping by interval lets Postgres answer from each partition
  * separately rather than scanning one large table.
  */
+
 export const SQL_TIMEFRAME_SUMMARY = `
   SELECT "interval",
          count(*)      AS count,
@@ -231,3 +232,19 @@ export const SQL_UPDATE_STRATEGY = `
 `;
 
 export const SQL_DELETE_STRATEGY = 'DELETE FROM strategies WHERE id = $1 RETURNING id';
+
+/** A whole range, oldest first. The backtest reads this once; there is no limit. */
+export const SQL_SELECT_CANDLE_RANGE = `
+  SELECT symbol, "interval", open_time, open, high, low, close, volume
+  FROM candles
+  WHERE symbol = $1 AND "interval" = $2 AND open_time >= $3 AND open_time <= $4
+  ORDER BY open_time ASC
+`;
+
+/** Oldest and newest stored bar, so a request can be clamped to what exists. */
+export const SQL_CANDLE_RANGE_BOUNDS = `
+  SELECT min(open_time) AS oldest, max(open_time) AS newest, count(*)::int AS count
+  FROM candles WHERE symbol = $1 AND "interval" = $2
+`;
+
+export const SQL_COUNT_STRATEGIES = 'SELECT count(*)::int AS count FROM strategies';

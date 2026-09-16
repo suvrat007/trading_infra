@@ -19,9 +19,7 @@ export const strategyRouter = Router();
  * carrying the constructor's message — which already names what is wrong and
  * lists what is valid.
  */
-strategyRouter.post(
-  '/strategy/start',
-  asyncHandler(async (req, res) => {
+strategyRouter.post('/strategy/start', asyncHandler(async (req, res) => {
     const { name, params } = parseStrategyBody(req.body);
 
     try {

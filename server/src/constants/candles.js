@@ -3,7 +3,8 @@ export const DEFAULT_CANDLE_LIMIT = 200;
 
 // Hard ceiling on rows per request. Without it, ?limit=10000000 is a trivial
 // way for one client to exhaust the pool and the server's memory.
-export const MAX_CANDLE_LIMIT = 1_000;
+/** Must be >= TARGET_CANDLES, or the chart cannot request a full window. */
+export const MAX_CANDLE_LIMIT = Number(process.env.MAX_CANDLE_LIMIT || 5_000);
 
 export const SYMBOL_PATTERN = /^[A-Z0-9]{4,20}$/;
 

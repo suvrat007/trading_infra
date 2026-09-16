@@ -5,6 +5,7 @@ import { ChartLegend } from './components/ChartLegend.jsx';
 import { ConnectionStatus } from './components/ConnectionStatus.jsx';
 import { IndicatorToggles } from './components/IndicatorToggles.jsx';
 import { PnlChart } from './components/PnlChart.jsx';
+import { BacktestPanel } from './components/BacktestPanel.jsx';
 import { StrategyBuilder } from './components/StrategyBuilder.jsx';
 import { StrategyControls } from './components/StrategyControls.jsx';
 import { TimeframeSelector } from './components/TimeframeSelector.jsx';
@@ -16,6 +17,7 @@ import { useCandleHistory } from './hooks/useCandleHistory.js';
 import { useCandleStream } from './hooks/useCandleStream.js';
 import { useIndicatorVisibility } from './hooks/useIndicatorVisibility.js';
 import { useStrategyControl } from './hooks/useStrategyControl.js';
+import { useSavedStrategies } from './hooks/useSavedStrategies.js';
 import { useTimeframes } from './hooks/useTimeframes.js';
 import { intervalToMs } from './utils/stream/continuity.js';
 import { toTradeMarkers } from './utils/chart/pnl.js';
@@ -49,6 +51,7 @@ const App = () => {
   const { visibility, toggle } = useIndicatorVisibility(chartRef);
   const { account, trades, applyAccountMessage } = useAccount();
   const strategy = useStrategyControl();
+  const saved = useSavedStrategies();
 
   const { accept, syncTo } = useCandleContinuity({
     interval: interval ?? DEFAULT_INTERVAL,
@@ -177,7 +180,9 @@ const App = () => {
             indicators={strategy.status?.computedIndicators ?? []}
             timeframes={timeframes}
             timeframe={interval ?? DEFAULT_INTERVAL}
+            onChanged={saved.refresh}
           />
+          <BacktestPanel strategies={saved.strategies} timeframes={timeframes} />
           <AccountPanel account={account} />
           <TradeBlotter trades={trades} />
         </aside>

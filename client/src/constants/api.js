@@ -11,7 +11,8 @@ export const DEFAULT_SYMBOL = 'BTCUSDT';
  * never the thing that decides what is shown.
  */
 export const DEFAULT_INTERVAL = '1m';
-export const DEFAULT_LIMIT = 200;
+/** A full window. The server caps at MAX_CANDLE_LIMIT and returns what exists. */
+export const DEFAULT_LIMIT = 5_000;
 
 // Abort a stalled fetch rather than leaving the UI on a spinner forever.
 export const FETCH_TIMEOUT_MS = 10_000;

@@ -58,3 +58,10 @@ export const GAP_SCAN_LIMIT = 1_000_000;
  * burst does not become a burst of REST calls.
  */
 export const GAP_BACKFILL_DEBOUNCE_MS = 5_000;
+
+/**
+ * Pages of 1,000 the history walk may fetch per series per run.
+ * Six covers a cold start to 5,000 with room to spare; the cap exists so a
+ * misconfigured target cannot hammer the REST API indefinitely.
+ */
+export const HISTORY_MAX_REQUESTS = Number(process.env.HISTORY_MAX_REQUESTS || 8);

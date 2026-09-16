@@ -513,3 +513,25 @@ body {
 }
 .saved__name:hover { color: var(--accent, #f0b429); }
 .saved__meta { font: 10px ui-monospace, Menlo, monospace; color: var(--text-dim, #8b94a7); }
+
+/* Backtest ----------------------------------------------------------------- */
+.panel--backtest { max-height: 760px; overflow-y: auto; }
+.backtest__row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.backtest__chart { width: 100%; height: 260px; margin: 10px 0 6px; }
+
+.stats {
+  display: grid; grid-template-columns: repeat(2, 1fr); gap: 1px;
+  background: var(--border, #252b38); border: 1px solid var(--border, #252b38);
+  margin: 12px 0 4px;
+}
+.stat { background: var(--bg, #0e1117); padding: 6px 8px; display: flex; flex-direction: column; gap: 2px; }
+.stat__label {
+  font: 9.5px ui-monospace, Menlo, monospace; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--text-dim, #8b94a7);
+}
+.stat__value { font: 600 13px ui-monospace, Menlo, monospace; color: var(--text, #e6e9ef); }
+.stat__value--up { color: var(--green, #26a15e); }
+.stat__value--down { color: var(--red, #e0413e); }
+
+.blotter__table td.up { color: var(--green, #26a15e); }
+.blotter__table td.down { color: var(--red, #e0413e); }

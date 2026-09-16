@@ -9,3 +9,5 @@ export const LOG_AUDIT = '[audit]';
 export const LOG_RETENTION = '[retention]';
 export const LOG_CONTINUITY = '[continuity]';
 export const LOG_STRATEGY = '[strategy]';
+export const LOG_BACKTEST = '[backtest]';
+export const LOG_HISTORY = '[history]';
