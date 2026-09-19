@@ -104,6 +104,8 @@ CREATE TABLE IF NOT EXISTS trades (
 CREATE TABLE IF NOT EXISTS positions (
     id           serial PRIMARY KEY,
     symbol       varchar(20)   NOT NULL,
+    -- BUY = long, SELL = short. Same vocabulary as trades.side.
+    side         varchar(4)    NOT NULL DEFAULT 'BUY',
     quantity     numeric(28,8) NOT NULL,
     entry_price  numeric(18,8) NOT NULL,
     opened_at    timestamptz   NOT NULL DEFAULT now()
@@ -140,6 +142,10 @@ BEGIN
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'trades_closed_after_open') THEN
         ALTER TABLE trades ADD CONSTRAINT trades_closed_after_open CHECK (closed_at >= opened_at);
+    END IF;
+
+    IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'positions_side_valid') THEN
+        ALTER TABLE positions ADD CONSTRAINT positions_side_valid CHECK (side IN ('BUY', 'SELL'));
     END IF;
 
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'positions_amounts_positive') THEN

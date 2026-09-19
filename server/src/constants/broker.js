@@ -19,6 +19,7 @@ export const SIDE = {
 export const REJECT_REASON = {
   INSUFFICIENT_FUNDS: 'INSUFFICIENT_FUNDS',
   ALREADY_LONG: 'ALREADY_LONG',
+  ALREADY_SHORT: 'ALREADY_SHORT',
   NO_POSITION: 'NO_POSITION',
   INVALID_PRICE: 'INVALID_PRICE',
   INVALID_SIGNAL: 'INVALID_SIGNAL',
@@ -41,5 +42,8 @@ export const REJECT_REASON = {
  * allow fractional units (the NUMERIC(18,8) columns already support 8 decimal
  * places), or trade a cheaper symbol.
  */
+/** Shown as the "strategy" on a hand-placed order, in logs and in the blotter. */
+export const MANUAL_TRADER = 'manual';
+
 export const MIN_QUANTITY = 1;
 export const ALLOW_FRACTIONAL = false;

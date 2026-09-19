@@ -1,25 +1,45 @@
 import { memo } from 'react';
 import { useStrategyBuilder } from '../hooks/useStrategyBuilder.js';
-import { OPERAND_KINDS, OPERATORS, PRICE_FIELDS } from '../utils/strategy/builder.js';
+import { CONST_OPTION, OPERATORS, PRICE_FIELDS, operandOption } from '../utils/strategy/builder.js';
 
-const Operand = ({ kind, value, indicators, onKind, onValue, disabled }) => (
-  <>
-    <select className="rule__kind" value={kind} onChange={(e) => onKind(e.target.value)} disabled={disabled}>
-      {OPERAND_KINDS.map((k) => <option key={k.id} value={k.id}>{k.label}</option>)}
+/**
+ * One dropdown, not a type picker plus a value picker.
+ *
+ * Splitting them put the type into the sentence — "when price open is at or
+ * above indicator vwap20" — where it reads as noise. Grouped options say the
+ * same thing without spending a word on it.
+ */
+const Operand = ({ kind, value, indicators, onChange, disabled }) => (
+  <div className="rule__operand">
+    <select
+      className="rule__pick" disabled={disabled}
+      value={operandOption(kind, value)}
+      onChange={(e) => {
+        const picked = e.target.value;
+        if (picked === CONST_OPTION) return onChange('const', '');
+
+        const separator = picked.indexOf(':');
+        if (separator < 0) return onChange('price', '');
+        onChange(picked.slice(0, separator), picked.slice(separator + 1));
+      }}
+    >
+      <option value="">choose…</option>
+      <optgroup label="the candle">
+        {PRICE_FIELDS.map((field) => <option key={field} value={`price:${field}`}>{field}</option>)}
+      </optgroup>
+      <optgroup label="an indicator">
+        {indicators.map((name) => <option key={name} value={`indicator:${name}`}>{name}</option>)}
+      </optgroup>
+      <option value={CONST_OPTION}>a fixed number…</option>
     </select>
 
-    {kind === 'const' ? (
+    {kind === 'const' && (
       <input
-        className="rule__value" type="number" value={value} placeholder="0"
-        onChange={(e) => onValue(e.target.value)} disabled={disabled}
+        className="rule__num" type="number" value={value} placeholder="e.g. 81000"
+        onChange={(e) => onChange('const', e.target.value)} disabled={disabled}
       />
-    ) : (
-      <select className="rule__value" value={value} onChange={(e) => onValue(e.target.value)} disabled={disabled}>
-        <option value="">choose…</option>
-        {(kind === 'price' ? PRICE_FIELDS : indicators).map((o) => <option key={o} value={o}>{o}</option>)}
-      </select>
     )}
-  </>
+  </div>
 );
 
 const Section = ({ side, title, hint, section, errors, indicators, builder }) => (
@@ -44,11 +64,13 @@ const Section = ({ side, title, hint, section, errors, indicators, builder }) =>
 
       return (
         <div key={row.rowId} className={`rule${rowErrors.length ? ' rule--bad' : ''}`}>
+          {/* Reads top to bottom as one sentence: when <this> <does this> <that>. */}
           <div className="rule__line">
+            <span className="rule__word">when</span>
+
             <Operand
               kind={row.leftKind} value={row.leftValue} indicators={indicators} disabled={builder.busy}
-              onKind={(v) => builder.setRowField(side, row.rowId, 'leftKind', v)}
-              onValue={(v) => builder.setRowField(side, row.rowId, 'leftValue', v)}
+              onChange={(k, v) => builder.setOperand(side, row.rowId, 'left', k, v)}
             />
 
             <select
@@ -60,12 +82,11 @@ const Section = ({ side, title, hint, section, errors, indicators, builder }) =>
 
             <Operand
               kind={row.rightKind} value={row.rightValue} indicators={indicators} disabled={builder.busy}
-              onKind={(v) => builder.setRowField(side, row.rowId, 'rightKind', v)}
-              onValue={(v) => builder.setRowField(side, row.rowId, 'rightValue', v)}
+              onChange={(k, v) => builder.setOperand(side, row.rowId, 'right', k, v)}
             />
 
             <button
-              type="button" className="rule__remove" title="Remove condition"
+              type="button" className="iconbtn rule__remove" title="Remove condition"
               onClick={() => builder.removeRow(side, row.rowId)}
               disabled={builder.busy || section.rows.length === 1}
             >×</button>
@@ -94,10 +115,10 @@ const StrategyBuilderImpl = ({ indicators = [], timeframes = [], timeframe = '1m
 
   return (
     <section className="panel panel--builder">
-      <div className="panel__head">
-        <h2 className="panel__title">Strategy builder</h2>
-        {builder.editingId && <span className="badge badge--off">editing #{builder.editingId}</span>}
-      </div>
+      {/* No title here — the sidebar tab already says "Strategy builder". */}
+      {builder.editingId && (
+        <span className="badge badge--off badge--lone">editing #{builder.editingId}</span>
+      )}
 
       <div className="builder__meta">
         <label className="field">
@@ -119,14 +140,16 @@ const StrategyBuilderImpl = ({ indicators = [], timeframes = [], timeframe = '1m
         </label>
       </div>
 
-      <Section
-        side="entry" title="Entry" hint="When to open a position"
-        section={draft.entry} errors={rowErrors.entry} indicators={indicators} builder={builder}
-      />
-      <Section
-        side="exit" title="Exit" hint="When to close it"
-        section={draft.exit} errors={rowErrors.exit} indicators={indicators} builder={builder}
-      />
+      <div className="builder__sections">
+        <Section
+          side="entry" title="Entry" hint="When to open a position"
+          section={draft.entry} errors={rowErrors.entry} indicators={indicators} builder={builder}
+        />
+        <Section
+          side="exit" title="Exit" hint="When to close it"
+          section={draft.exit} errors={rowErrors.exit} indicators={indicators} builder={builder}
+        />
+      </div>
 
       {rowErrors.document.map((e, i) => (
         <p key={i} className="panel__error">{e.path ? `${e.path}: ` : ''}{e.message}</p>
@@ -139,7 +162,15 @@ const StrategyBuilderImpl = ({ indicators = [], timeframes = [], timeframe = '1m
         <button type="button" className="btn" onClick={builder.reset} disabled={builder.busy}>New</button>
       </div>
 
-      {status && <p className={status.kind === 'ok' ? 'panel__note' : 'panel__error'}>{status.message}</p>}
+      {!builder.complete && (
+        <p className="rules__hint">Name it and fill both sides of every condition to save.</p>
+      )}
+
+      {status && (
+        <p className={`builder__status${status.kind === 'ok' ? '' : ' builder__status--bad'}`}>
+          {status.message}
+        </p>
+      )}
 
       {builder.saved.length > 0 && (
         <div className="saved">
@@ -150,8 +181,8 @@ const StrategyBuilderImpl = ({ indicators = [], timeframes = [], timeframe = '1m
                 {s.name}
                 <span className="saved__meta">{s.document.timeframe} · {s.indicators.join(' ')}</span>
               </button>
-              <button type="button" className="btn btn--ghost" onClick={() => builder.start(s.id)} disabled={builder.busy}>Run</button>
-              <button type="button" className="rule__remove" onClick={() => builder.remove(s.id)} disabled={builder.busy}>×</button>
+              <button type="button" className="btn btn--sm" onClick={() => builder.start(s.id)} disabled={builder.busy}>Run</button>
+              <button type="button" className="iconbtn" title="Delete strategy" onClick={() => builder.remove(s.id)} disabled={builder.busy}>×</button>
             </div>
           ))}
         </div>

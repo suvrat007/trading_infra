@@ -6,6 +6,7 @@ import { errorHandler, notFoundHandler } from './middleware/errorHandler.js';
 import { accountRouter } from './routes/account.js';
 import { auditRouter } from './routes/audit.js';
 import { candlesRouter } from './routes/candles.js';
+import { ordersRouter } from './routes/orders.js';
 import { strategyRouter } from './routes/strategy.js';
 import { timeframesRouter } from './routes/timeframes.js';
 import { strategiesRouter } from './routes/strategies.js';
@@ -27,6 +28,7 @@ export const createApp = () => {
   app.use(API_PREFIX, candlesRouter);
   app.use(API_PREFIX, auditRouter);
   app.use(API_PREFIX, accountRouter);
+  app.use(API_PREFIX, ordersRouter);
   app.use(API_PREFIX, strategyRouter);
   app.use(API_PREFIX, timeframesRouter);
   app.use(API_PREFIX, strategiesRouter);

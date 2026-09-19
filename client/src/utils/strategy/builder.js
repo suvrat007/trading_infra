@@ -7,31 +7,41 @@
  * represent still loads and runs; it is just shown as read-only JSON.
  */
 
+// Ordered so the plain comparisons come first — they are what people reach for.
+// Each label completes the sentence "when <left> ___ <right>".
 export const OPERATORS = [
-  { id: 'cross:above', label: 'crosses above' },
-  { id: 'cross:below', label: 'crosses below' },
-  { id: '>', label: 'is greater than' },
-  { id: '<', label: 'is less than' },
-  { id: '>=', label: 'is at least' },
-  { id: '<=', label: 'is at most' },
+  { id: '>', label: 'is above' },
+  { id: '<', label: 'is below' },
+  { id: '>=', label: 'is at or above' },
+  { id: '<=', label: 'is at or below' },
+  { id: 'cross:above', label: 'crosses up through' },
+  { id: 'cross:below', label: 'crosses down through' },
 ];
 
 export const PRICE_FIELDS = ['open', 'high', 'low', 'close', 'volume'];
 
-export const OPERAND_KINDS = [
-  { id: 'indicator', label: 'indicator' },
-  { id: 'price', label: 'price' },
-  { id: 'const', label: 'number' },
-];
+/** Sentinel for the "a fixed number" choice, which has no value of its own. */
+export const CONST_OPTION = '#const';
+
+/** An operand as one dropdown value: 'price:close', 'indicator:vwap20', '#const'. */
+export const operandOption = (kind, value) => {
+  if (kind === 'const') return CONST_OPTION;
+  return value === '' ? '' : `${kind}:${value}`;
+};
 
 let nextRowId = 1;
 
+/**
+ * A new row starts as "when price close is above ___" — a readable sentence
+ * with exactly one blank. Starting blank on both sides asked the user to
+ * understand the whole grammar before they could fill in anything.
+ */
 export const emptyRow = (indicator = '') => ({
   rowId: nextRowId++,
-  leftKind: 'indicator',
-  leftValue: indicator,
-  op: 'cross:above',
-  rightKind: 'indicator',
+  leftKind: indicator ? 'indicator' : 'price',
+  leftValue: indicator || 'close',
+  op: '>',
+  rightKind: 'const',
   rightValue: '',
 });
 
@@ -112,21 +122,35 @@ export const draftToDocument = (draft) => ({
   exit: sectionToTree(draft.exit),
 });
 
-/** Validation errors keyed by the row they belong to, e.g. 'entry.all[1]'. */
+/** Both sides picked. An unfinished row is incomplete, not wrong. */
+export const isRowComplete = (row) =>
+  String(row.leftValue).trim() !== '' && String(row.rightValue).trim() !== '';
+
+export const isDraftComplete = (draft) =>
+  ['entry', 'exit'].every((side) => draft[side].rows.every(isRowComplete));
+
+/**
+ * Validation errors keyed by the row they belong to, e.g. 'entry.all[1]'.
+ *
+ * Rows the user has not finished are SKIPPED. The server is right that a blank
+ * operand is not an indicator, but shouting "unknown indicator" at someone who
+ * has not chosen one yet is noise — the disabled Save button says it instead.
+ */
 export const errorsByRow = (errors, draft) => {
   const map = { entry: {}, exit: {}, document: [] };
+  const nameBlank = draft.name.trim() === '';
 
   for (const error of errors) {
     const match = /^(entry|exit)\.(all|any)\[(\d+)\]/.exec(error.path ?? '');
 
     if (!match) {
-      map.document.push(error);
+      if (!(nameBlank && error.path === 'name')) map.document.push(error);
       continue;
     }
 
     const [, side, , index] = match;
     const row = draft[side].rows[Number(index)];
-    if (!row) continue;
+    if (!row || !isRowComplete(row)) continue;
 
     (map[side][row.rowId] ??= []).push(error);
   }

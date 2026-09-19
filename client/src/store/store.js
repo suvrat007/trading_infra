@@ -51,9 +51,9 @@ const persistConfig = {
    *
    * autoMergeLevel1 replaces each slice wholesale with whatever was stored, so
    * a toggle group added in a later release would be missing from the
-   * rehydrated state — undefined, therefore hidden, with no way for the user to
-   * tell why. Level 2 merges the keys INSIDE each slice over the reducer's
-   * initial state, so unknown-to-storage groups keep their default of visible.
+   * rehydrated state — undefined rather than off, so its toggle could never
+   * turn it on. Level 2 merges the keys INSIDE each slice over the reducer's
+   * initial state, so unknown-to-storage groups keep their default.
    *
    * This only works because the visibility slice is FLAT: its keys are the
    * group ids themselves. Nesting them under a `visibility` object would put

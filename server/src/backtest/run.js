@@ -43,7 +43,8 @@ export const runBacktest = ({
 
   const totalBps = feeBps + slippageBps;
 
-  /** A signal waiting for its fill bar. At most one — this broker is long-only. */
+  /** A signal waiting for its fill bar. At most one: the broker can hold a
+   *  short, but only a manual order opens one, so a backtest is long-only. */
   let pending = null;
 
   const record = (index, time, signal, rawPrice, signalledAt) => {

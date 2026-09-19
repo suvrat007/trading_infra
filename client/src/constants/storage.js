@@ -7,7 +7,9 @@
  * reducers do not understand.
  */
 export const PERSIST_KEY = 'lli';
-export const PERSIST_VERSION = 1;
+// 2: indicators now default to off. Without the bump, anyone who had visited
+// before would keep the old all-on map and never see the new default.
+export const PERSIST_VERSION = 2;
 
 /**
  * Only these slices survive a reload.

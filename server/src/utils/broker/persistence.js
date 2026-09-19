@@ -13,6 +13,7 @@ import {
 export const savePosition = async (position) => {
   const { rows } = await pool.query(SQL_INSERT_POSITION, [
     position.symbol,
+    position.side,
     position.quantity,
     position.entryPrice,
     position.openedAt,

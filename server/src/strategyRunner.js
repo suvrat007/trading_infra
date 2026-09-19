@@ -1,5 +1,6 @@
 import { publish } from './broadcast.js';
 import { ACTIVE_STRATEGY, SIGNAL } from './constants/strategies.js';
+import { MANUAL_TRADER, REJECT_REASON } from './constants/broker.js';
 import { LOG_STRATEGY } from './constants/logging.js';
 import { PaperBroker } from './PaperBroker.js';
 import { buildAccountMessage, buildSignalMessage } from './utils/broadcast/message.js';
@@ -47,6 +48,7 @@ const persist = async (result) => {
   if (result.position) {
     await savePosition({
       symbol: result.position.symbol,
+      side: result.position.side,
       quantity: result.position.quantity,
       entryPrice: result.position.entryPrice,
       openedAt: result.position.openedAt,
@@ -65,8 +67,11 @@ const persist = async (result) => {
  *
  * `price` is the decimal string, never a number.
  */
-export const executeSignal = async ({ signal, symbol, price, openTime, strategyName }) => {
-  const result = broker.executeOrder(signal, price, symbol);
+export const executeSignal = async ({
+  signal, symbol, price, openTime, strategyName,
+  quantity = null, add = false, allowShort = false,
+}) => {
+  const result = broker.executeOrder(signal, price, symbol, { quantity, add, allowShort });
 
   console.log(
     `${LOG_STRATEGY} ${strategyName} -> ${signal} ${symbol} @ ${price} : ` +
@@ -146,6 +151,15 @@ const onCandle = async (candle) => {
   }
 };
 
+/**
+ * Marks the book on EVERY candle, whatever the strategy is doing.
+ *
+ * Separate from the strategy subscription on purpose: stopping a strategy must
+ * not freeze the market price. Unrealized PnL would stop moving, and a manual
+ * order would fill at whatever the price was when you last pressed Stop.
+ */
+const onAnyCandle = (candle) => broker?.mark(candle.symbol, candle.close);
+
 const subscribe = () => {
   if (unsubscribe || !candleSource) return;
   candleSource.on('candle', onCandle);
@@ -163,6 +177,8 @@ export const startStrategyRunner = async (source, { strategyName = ACTIVE_STRATE
   candleSource = source;
   strategy = createStrategy(strategyName);
   broker = new PaperBroker();
+
+  source.on('candle', onAnyCandle);
 
   const summary = broker.restore(await loadBooks());
 
@@ -232,10 +248,32 @@ export const getStrategyStatus = () => ({
 
 export const stopStrategyRunner = () => {
   unsubscribeNow();
+  candleSource?.off('candle', onAnyCandle);
   strategy?.reset();
   candleSource = null;
 };
 
 /** The REST layer reads live state from here, not from the tables. */
 export const getBroker = () => broker;
+
+/** Persist + broadcast, for an order the user placed by hand. */
+export const placeManualOrder = async ({ signal, symbol, quantity = null }) => {
+  if (!broker) return { accepted: false, reason: 'NO_BROKER', detail: 'The runner has not started' };
+
+  const price = broker.getMark(symbol);
+  if (price === null) {
+    return { accepted: false, reason: REJECT_REASON.NO_MARK_PRICE, detail: `No price seen yet for ${symbol}` };
+  }
+
+  return executeSignal({
+    signal,
+    symbol,
+    price,
+    openTime: Date.now(),
+    strategyName: MANUAL_TRADER,
+    quantity,
+    add: true,       // buying again by hand means "more", not "you already hold some"
+    allowShort: true, // and selling with nothing held means "go short"
+  });
+};
 export const getStrategy = () => strategy;

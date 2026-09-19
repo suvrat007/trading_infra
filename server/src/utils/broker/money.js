@@ -87,6 +87,18 @@ export const affordableUnits = (cashScaled, priceScaled) => {
 };
 
 /**
+ * Ceiling division on BigInts, for blending an averaged entry price.
+ *
+ * Rounds UP so a position's cost basis never understates what was paid for it.
+ * The residue is under one ten-millionth of a cent per unit, and it lands
+ * against the trader rather than conjuring money that was never spent.
+ */
+export const ceilDiv = (numerator, denominator) => {
+  const quotient = numerator / denominator;
+  return numerator % denominator === 0n ? quotient : quotient + 1n;
+};
+
+/**
  * For JSON and logs ONLY.
  *
  * This is the lossy exit. Never feed the result back into a calculation — the

@@ -13,6 +13,7 @@ import {
   emptyDraft,
   emptyRow,
   errorsByRow,
+  isDraftComplete,
   isEditable,
 } from '../utils/strategy/builder.js';
 
@@ -24,6 +25,10 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
   const [draft, setDraft] = useState(() => emptyDraft(timeframe));
   const [editingId, setEditingId] = useState(null);
   const [errors, setErrors] = useState([]);
+
+  // A form nobody has touched is not wrong, it is blank. Validating on mount
+  // greeted every new user with red boxes for fields they had not reached yet.
+  const [touched, setTouched] = useState(false);
   const [status, setStatus] = useState(null);
   const [busy, setBusy] = useState(false);
 
@@ -43,6 +48,8 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
   // Debounced so typing a threshold does not fire a request per keystroke, and
   // aborted so a slow earlier check cannot land after a faster later one.
   useEffect(() => {
+    if (!touched) return undefined;
+
     const timer = setTimeout(async () => {
       abortRef.current?.abort();
       const controller = new AbortController();
@@ -57,9 +64,10 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
     }, VALIDATE_DEBOUNCE_MS);
 
     return () => clearTimeout(timer);
-  }, [draft]);
+  }, [draft, touched]);
 
   const update = useCallback((mutate) => {
+    setTouched(true);
     setDraft((current) => {
       const next = structuredClone(current);
       mutate(next);
@@ -78,6 +86,16 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
       if (row) row[field] = value;
     }), [update]);
 
+  // Kind and value move together: picking "vwap20" is one decision, and two
+  // sequential updates would briefly leave the row as indicator-with-no-value.
+  const setOperand = useCallback((side, rowId, operand, kind, value) =>
+    update((d) => {
+      const row = d[side].rows.find((r) => r.rowId === rowId);
+      if (!row) return;
+      row[`${operand}Kind`] = kind;
+      row[`${operand}Value`] = value;
+    }), [update]);
+
   const addRow = useCallback((side, indicator) =>
     update((d) => { d[side].rows.push(emptyRow(indicator)); }), [update]);
 
@@ -91,6 +109,8 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
     setDraft(emptyDraft(timeframe));
     setEditingId(null);
     setStatus(null);
+    setErrors([]);
+    setTouched(false);
   }, [timeframe]);
 
   const load = useCallback((strategy) => {
@@ -101,6 +121,7 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
     setDraft(documentToDraft(strategy.document));
     setEditingId(strategy.id);
     setStatus(null);
+    setTouched(true); // a loaded strategy is real content — check it
   }, []);
 
   const run = useCallback(async (action, successMessage) => {
@@ -147,12 +168,14 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
     editingId,
     errors,
     rowErrors: errorsByRow(errors, draft),
-    valid: errors.length === 0 && draft.name.trim() !== '',
+    complete: isDraftComplete(draft) && draft.name.trim() !== '',
+    valid: touched && errors.length === 0 && isDraftComplete(draft) && draft.name.trim() !== '',
     status,
     busy,
     setField,
     setCombinator,
     setRowField,
+    setOperand,
     addRow,
     removeRow,
     load,

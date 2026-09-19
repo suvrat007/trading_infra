@@ -328,6 +328,7 @@ body {
 }
 .badge--on { color: var(--green); border-color: var(--green); }
 .badge--off { color: var(--muted); }
+.badge--lone { align-self: flex-start; margin-bottom: 4px; }
 
 /* form */
 .form { display: flex; flex-direction: column; gap: 0.5rem; }
@@ -351,9 +352,11 @@ body {
 .field__input:disabled { opacity: 0.5; }
 
 .form__actions { display: flex; gap: 0.4rem; margin-top: 0.2rem; }
+.form__actions .btn { flex: 1; }
 
+/* Not `flex: 1` here — that stretched every button that happened to sit in a
+   flex row, including Run in the saved list. Only the actions row wants it. */
 .btn {
-  flex: 1;
   background: var(--bg);
   color: var(--text);
   border: 1px solid var(--border);
@@ -366,6 +369,56 @@ body {
 .btn:hover:not(:disabled) { border-color: var(--muted); }
 .btn:disabled { opacity: 0.45; cursor: default; }
 .btn--primary { border-color: var(--green); color: var(--green); }
+.btn--sm { padding: 0.25rem 0.7rem; font-size: 0.72rem; }
+.btn--buy { border-color: var(--green); color: var(--green); }
+.btn--sell { border-color: var(--red); color: var(--red); }
+
+/* Sidebar tools ----------------------------------------------------------- */
+.sidetabs {
+  display: flex; gap: 2px; padding: 0.55rem 1.25rem;
+  border-bottom: 1px solid var(--border); position: sticky; top: 0;
+  background: var(--panel); z-index: 1;
+}
+.sidepanel__body { padding: 0.9rem 1.25rem; }
+
+/* Manual order ticket ----------------------------------------------------- */
+.ticket { display: flex; flex-direction: column; gap: 0.7rem; }
+.ticket__facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 0.8rem; margin: 0; }
+.ticket__facts dt { font-size: 0.65rem; letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.ticket__facts dd {
+  margin: 0; font-size: 0.85rem; color: var(--text); font-variant-numeric: tabular-nums;
+}
+/* Live holdings, above the chart ------------------------------------------ */
+.holdings {
+  display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;
+  padding: 0.4rem 1.25rem; border-bottom: 1px solid var(--border);
+  background: var(--panel); font-size: 0.72rem; color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.holdings__label { font-style: italic; }
+.holdings__side {
+  font: 600 10px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.08em;
+  padding: 3px 6px; border-radius: 3px; border: 1px solid currentColor;
+  align-self: flex-start;
+}
+.holdings__side--long { color: var(--green); }
+.holdings__side--short { color: var(--red); }
+.holdings__size { color: var(--text); font-weight: 600; }
+.holdings__pnl--up { color: var(--green); }
+.holdings__pnl--down { color: var(--red); }
+.holdings__item--right { margin-left: auto; }
+
+.ticket__heading {
+  margin: 0; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em;
+  text-transform: uppercase; color: var(--muted);
+}
+.ticket__flat { margin: 0; font-size: 0.8rem; color: var(--muted); }
+.ticket__up { color: var(--green); }
+.ticket__down { color: var(--red); }
+.ticket__field { display: flex; align-items: center; gap: 0.6rem; }
+.ticket__label {
+  flex: 0 0 3.5rem; font: 11px ui-monospace, Menlo, monospace; color: var(--text-dim, #8b94a7);
+}
 
 /* stats */
 .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 0.45rem 0.8rem; margin: 0; }
@@ -470,9 +523,13 @@ body {
 /* Strategy builder ---------------------------------------------------------
    A condition is one line: operand / operator / operand. Rows rather than a
    tree editor because the DSL's nesting is rarely needed by hand. */
-.panel--builder { max-height: 620px; overflow-y: auto; }
+/* No max-height and no scroller of its own: the builder is the whole sidebar
+   panel now, and .dashboard__side already scrolls. Two nested scrollbars. */
+.panel--builder { border-bottom: none; padding: 0; }
 
-.builder__meta { display: grid; grid-template-columns: 1fr auto; gap: 8px; margin-bottom: 12px; }
+/* One column. Side by side, the name input was squeezed to a single character
+   because both fields carry their own 6.5rem label track. */
+.builder__meta { display: grid; gap: 8px; margin-bottom: 12px; }
 
 .rules { border-top: 1px solid var(--border, #252b38); padding-top: 10px; margin-bottom: 12px; }
 .rules__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
@@ -484,27 +541,48 @@ body {
 }
 .rules__hint { font-size: 11px; color: var(--text-dim, #8b94a7); margin: 2px 0 8px; }
 
-.rule { margin-bottom: 6px; }
-.rule__line { display: flex; flex-wrap: wrap; gap: 4px; align-items: center; }
-.rule__kind, .rule__value, .rule__op {
+/* Six controls never fit one 26rem-wide line; flex-wrap dropped the last select
+   onto its own full-width row. Laid out as a fixed 3x3 grid instead: operand,
+   operator, operand — stacked, so the row reads top to bottom as a sentence. */
+.rule {
+  margin-bottom: 8px; padding: 6px 6px 6px 8px;
+  border-left: 2px solid var(--border, #252b38); border-radius: 0 3px 3px 0;
+  background: rgba(255, 255, 255, 0.015);
+}
+.rule__line {
+  display: grid; grid-template-columns: 2.4rem minmax(0, 1fr) 1.375rem;
+  gap: 4px 6px; align-items: center;
+}
+.rule__word {
+  grid-column: 1; justify-self: end;
+  font: 11px ui-monospace, Menlo, monospace; color: var(--text-dim, #8b94a7);
+}
+.rule__operand { grid-column: 2; display: flex; gap: 6px; min-width: 0; }
+.rule__pick, .rule__num, .rule__op {
   font: 11px ui-monospace, Menlo, monospace; color: var(--text, #e6e9ef);
   background: var(--bg-raised, #161b23); border: 1px solid var(--border, #252b38);
-  border-radius: 3px; padding: 4px 6px; min-width: 0;
+  border-radius: 3px; padding: 4px 6px; min-width: 0; width: 100%;
 }
-.rule__kind { flex: 0 0 72px; }
-.rule__value { flex: 1 1 92px; }
-.rule__op { flex: 1 1 110px; }
+.rule__pick { flex: 1 1 auto; }
+.rule__num { flex: 1 1 7rem; }
+.rule__op { grid-column: 2; color: var(--text-dim, #8b94a7); }
+/* Only the copy inside a rule fills its track — .saved__row uses this class too
+   and a stretched button there swallows the strategy name. */
+.rule__line > .rule__remove { grid-column: 3; grid-row: 1 / 4; align-self: start; width: 100%; }
+.saved__row .btn--sm { flex: 0 0 auto; }
 
-.rule--bad .rule__value, .rule--bad .rule__op { border-color: var(--red, #e0413e); }
-.rule__error { font-size: 10.5px; color: var(--red, #e0413e); margin: 3px 0 0 76px; }
+.rule--bad { border-left-color: var(--red, #e0413e); }
+.rule--bad .rule__pick, .rule--bad .rule__num { border-color: var(--red, #e0413e); }
+.rule__num::placeholder { color: var(--text-dim, #8b94a7); opacity: 0.6; }
+.rule__error { font-size: 10.5px; color: var(--red, #e0413e); margin: 4px 0 0; }
 
-.rule__remove {
-  flex: 0 0 auto; width: 22px; height: 22px; line-height: 1;
+.iconbtn {
+  flex: 0 0 auto; width: 22px; height: 22px; line-height: 1; padding: 0;
   background: transparent; border: 1px solid var(--border, #252b38); border-radius: 3px;
   color: var(--text-dim, #8b94a7); cursor: pointer;
 }
-.rule__remove:hover:not(:disabled) { color: var(--red, #e0413e); border-color: var(--red, #e0413e); }
-.rule__remove:disabled { opacity: 0.3; cursor: not-allowed; }
+.iconbtn:hover:not(:disabled) { color: var(--red, #e0413e); border-color: var(--red, #e0413e); }
+.iconbtn:disabled { opacity: 0.3; cursor: not-allowed; }
 
 .btn--ghost {
   background: transparent; border: 1px dashed var(--border, #252b38);
@@ -512,10 +590,14 @@ body {
 }
 .btn--ghost:hover:not(:disabled) { color: var(--accent, #f0b429); border-color: var(--accent, #f0b429); }
 
+/* A one-word result like "Running" set at body size read as a section heading. */
+.builder__status { margin: 6px 0 0; font-size: 11px; color: var(--green, #26a15e); }
+.builder__status--bad { color: var(--red, #e0413e); }
+
 .saved { border-top: 1px solid var(--border, #252b38); padding-top: 10px; margin-top: 12px; }
 .saved__row { display: flex; align-items: center; gap: 4px; margin-bottom: 4px; }
 .saved__name {
-  flex: 1; text-align: left; background: transparent; border: none; cursor: pointer;
+  flex: 1 1 auto; min-width: 0; text-align: left; background: transparent; border: none; cursor: pointer;
   color: var(--text, #e6e9ef); font-size: 12px; padding: 4px 0;
   display: flex; flex-direction: column; gap: 1px;
 }
@@ -649,7 +731,25 @@ body {
 
 .bt__chartbar { display: flex; flex-wrap: wrap; align-items: center; gap: 0.9rem; font-size: 0.72rem; color: var(--text-dim, #8b94a7); }
 .bt__legend { display: inline-flex; align-items: center; gap: 0.35rem; }
+/* What is trading, in the header. Read-only: start/stop lives on Account. */
+.sbar { display: flex; align-items: center; gap: 6px; font-size: 11px; }
+.sbar--idle { color: var(--text-dim, #8b94a7); font-style: italic; }
+.sbar__name {
+  font: 11px ui-monospace, Menlo, monospace; color: var(--text, #e6e9ef);
+  max-width: 14rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sbar__stop {
+  background: transparent; border: 1px solid var(--border, #252b38); border-radius: 3px;
+  color: var(--text-dim, #8b94a7); font-size: 10.5px; padding: 2px 7px; cursor: pointer;
+}
+.sbar__stop:hover:not(:disabled) { color: var(--red, #e0413e); border-color: var(--red, #e0413e); }
+.sbar__stop:disabled { opacity: 0.4; cursor: not-allowed; }
+
+/* Entry and Exit stack: the sidebar is 26rem and never fits them side by side. */
+.builder__sections > .rules:first-child { border-top: none; padding-top: 0; }
+
 .dot { width: 9px; height: 2px; display: inline-block; }
+.dot--live { width: 6px; height: 6px; border-radius: 50%; background: var(--green, #26a15e); }
 .dot--equity { background: #f0b429; }
 .dot--bench { background: #5b6577; }
 .dot--price { background: #26a15e; }

@@ -8,10 +8,10 @@ import { defaultVisibility } from '../utils/indicators/visibility.js';
  * `visibility` key. That is not a style choice, it is what makes persistence
  * correct: redux-persist's autoMergeLevel2 merges the keys one level inside
  * each slice. Flat, those keys are the group ids, so a group added in a later
- * release is absent from stored state and keeps its default of visible.
+ * release is absent from stored state and still gets its default.
  * Nested under `visibility`, level 2 would replace that whole object and the
- * new group would come back undefined — hidden, with no way for the user to
- * tell why.
+ * new group would come back undefined — not merely off, but missing, so the
+ * toggle could never turn it on.
  *
  * Redux Toolkit's reducers look like they mutate, but they run inside Immer,
  * which records the writes and returns a new immutable object. That is what
@@ -20,7 +20,7 @@ import { defaultVisibility } from '../utils/indicators/visibility.js';
 const indicatorVisibilitySlice = createSlice({
   name: 'indicatorVisibility',
 
-  // Everything on: a first-time visitor should see what exists.
+  // Everything off: the chart opens on price alone.
   initialState: defaultVisibility(),
 
   reducers: {

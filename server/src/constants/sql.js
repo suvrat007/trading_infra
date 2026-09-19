@@ -119,9 +119,14 @@ export const SQL_AUDIT_RECENT_SAMPLE = `
 
 /** Timestamps arrive as epoch ms from the broker; Postgres wants an instant. */
 export const SQL_INSERT_POSITION = `
-  INSERT INTO positions (symbol, quantity, entry_price, opened_at)
-  VALUES ($1, $2, $3, to_timestamp($4 / 1000.0))
-  ON CONFLICT (symbol) DO NOTHING
+  INSERT INTO positions (symbol, side, quantity, entry_price, opened_at)
+  VALUES ($1, $2, $3, $4, to_timestamp($5 / 1000.0))
+  -- Adding to a position rewrites size and blended entry; opened_at is left
+  -- alone so the row still records when the position was FIRST opened.
+  ON CONFLICT (symbol) DO UPDATE
+     SET side = EXCLUDED.side,
+         quantity = EXCLUDED.quantity,
+         entry_price = EXCLUDED.entry_price
   RETURNING id
 `;
 
@@ -130,7 +135,7 @@ export const SQL_DELETE_POSITION = `
 `;
 
 export const SQL_SELECT_POSITIONS = `
-  SELECT symbol, quantity, entry_price,
+  SELECT symbol, side, quantity, entry_price,
          (extract(epoch FROM opened_at) * 1000)::bigint AS opened_at
   FROM positions
   ORDER BY opened_at ASC

@@ -2,6 +2,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { ConnectionStatus } from './components/ConnectionStatus.jsx';
 import { ErrorBoundary } from './components/ErrorBoundary.jsx';
 import { PageNav } from './components/PageNav.jsx';
+import { StrategyBar } from './components/StrategyBar.jsx';
 import { TimeframeSelector } from './components/TimeframeSelector.jsx';
 import { AccountPage } from './pages/AccountPage.jsx';
 import { BacktestPage } from './pages/BacktestPage.jsx';
@@ -156,6 +157,7 @@ const App = () => {
         <PageNav page={page} onSelect={go} />
 
         <div className="header__right">
+          <StrategyBar status={strategy.status} busy={strategy.busy} onStop={strategy.stop} />
           {lastPrice && <span className="header__price">{Number(lastPrice).toFixed(2)}</span>}
           <ConnectionStatus status={status} />
         </div>
@@ -172,10 +174,13 @@ const App = () => {
           visibility={visibility}
           onToggleIndicator={toggle}
           indicatorValues={indicatorValues}
-          strategy={strategy}
+          indicators={strategy.status?.computedIndicators ?? []}
           timeframes={timeframes}
           timeframe={interval ?? DEFAULT_INTERVAL}
           onStrategiesChanged={saved.refresh}
+          account={account}
+          lastPrice={lastPrice}
+          symbol={DEFAULT_SYMBOL}
         />
         </ErrorBoundary>
       </div>
@@ -188,7 +193,7 @@ const App = () => {
 
       <div className="view" hidden={page !== 'account'}>
         <ErrorBoundary label="The account view failed to render">
-          <AccountPage account={account} trades={trades} />
+          <AccountPage account={account} trades={trades} strategy={strategy} />
         </ErrorBoundary>
       </div>
     </div>
