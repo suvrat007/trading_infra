@@ -9,7 +9,7 @@ const request = async (path, options = {}) => {
   const body = await response.json().catch(() => null);
 
   if (!response.ok) {
-    // The API's own message names what is wrong and lists what is valid —
+    // The API's own message names what is wrong and lists what is valid -
     // far more useful than a generic status text.
     throw new Error(body?.error?.message || `Request failed with ${response.status}`);
   }

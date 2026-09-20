@@ -25,17 +25,17 @@ export const CANDLE_ORDER = {
 /**
  * Where an arriving candle sits relative to the last one we drew.
  *
- * Candles occupy a fixed time grid, so continuity is arithmetic — no network
+ * Candles occupy a fixed time grid, so continuity is arithmetic - no network
  * call needed to notice that something is missing. Only an actual discontinuity
  * costs a request.
  *
  * Four outcomes, and each needs different handling:
  *
- *   FIRST     nothing drawn yet — draw it, nothing to compare against
- *   NEXT      exactly one interval on — the normal case, draw it
- *   DUPLICATE same open_time — a replay after reconnect. Safe to draw: the
+ *   FIRST     nothing drawn yet - draw it, nothing to compare against
+ *   NEXT      exactly one interval on - the normal case, draw it
+ *   DUPLICATE same open_time - a replay after reconnect. Safe to draw: the
  *             chart replaces a same-timestamp point rather than appending
- *   GAP       later than expected — draw it, then repair the hole from REST
+ *   GAP       later than expected - draw it, then repair the hole from REST
  *   STALE     EARLIER than the last point. Must be dropped: the charting
  *             library throws "Cannot update oldest data" on an out-of-order
  *             timestamp, and that throw lands halfway through updating ten

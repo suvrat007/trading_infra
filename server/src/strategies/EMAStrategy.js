@@ -9,7 +9,7 @@ import {
 import { Strategy } from './Strategy.js';
 
 /**
- * EMA crossover — the canonical trend-following strategy.
+ * EMA crossover - the canonical trend-following strategy.
  *
  *   fast crosses ABOVE slow  -> BUY   (the "golden cross")
  *   fast crosses BELOW slow  -> SELL  (the "death cross")

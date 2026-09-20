@@ -14,7 +14,7 @@ export function isCandleMessage(message) {
   return message?.type === WS_MESSAGE_TYPE.CANDLE && Boolean(message.data);
 }
 
-/** The bar currently forming. Not a stored candle — chart only. */
+/** The bar currently forming. Not a stored candle - chart only. */
 export const isTickMessage = (message) =>
   message?.type === WS_MESSAGE_TYPE.TICK && Boolean(message.data);
 

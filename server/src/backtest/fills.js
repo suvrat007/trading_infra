@@ -1,7 +1,7 @@
 /**
  * When a signal actually fills.
  *
- * A strategy decides on the CLOSE of bar N — a price it could not have known
+ * A strategy decides on the CLOSE of bar N - a price it could not have known
  * until the bar ended. Filling at that same close is look-ahead: free money
  * that compounds across a backtest and does not exist live.
  *
@@ -18,7 +18,7 @@ export const FILL_MODELS = Object.freeze(Object.values(FILL_MODEL));
 export const DEFAULT_FILL_MODEL = FILL_MODEL.NEXT_OPEN;
 
 /**
- * @returns {{index, price}|null} — null when there is no bar left to fill on,
+ * @returns {{index, price}|null} - null when there is no bar left to fill on,
  * which happens to any signal on the final candle of the range.
  */
 export const resolveFill = (model, candles, signalIndex) => {

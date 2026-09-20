@@ -10,7 +10,7 @@ import { computeIndicators } from '../utils/indicators/registry.js';
 /**
  * Loads a candle range and computes every indicator series ONCE over it.
  *
- * The live path recomputes 200 candles per candle to learn one value — 867us
+ * The live path recomputes 200 candles per candle to learn one value - 867us
  * each, measured. A backtest has the whole range up front, so each series is
  * computed once and read by index. Same maths, same registry, ~n times less of it.
  */
@@ -34,7 +34,7 @@ export const getAvailableRange = async (symbol, interval) => {
  * }}
  *
  * `candles` includes the warmup bars; `startIndex` is where the requested range
- * begins. Prices stay STRINGS — only the indicator maths sees numbers.
+ * begins. Prices stay STRINGS - only the indicator maths sees numbers.
  */
 export const loadBacktestData = async ({
   symbol,
@@ -54,7 +54,7 @@ export const loadBacktestData = async ({
   // Clamp rather than fail: asking for a year when three days exist should run
   // over three days, not error.
   //
-  // With no `from`, start warmupBars AFTER the oldest candle rather than at it —
+  // With no `from`, start warmupBars AFTER the oldest candle rather than at it -
   // there is nothing before the oldest bar to warm up on, so starting there
   // means the first ~50 bars have null indicators and cannot trade.
   const defaultFrom = Math.min(available.oldest + warmupBars * timeframe.ms, available.newest);

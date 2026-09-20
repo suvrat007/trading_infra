@@ -18,7 +18,7 @@ function buildCandlesUrl({ symbol, interval, limit, indicators }) {
  *
  * Indicators are computed on the SERVER, not here. The same code that feeds the
  * live WebSocket values produces these, so a line drawn from history and the
- * point appended to it a minute later cannot disagree — which they would if the
+ * point appended to it a minute later cannot disagree - which they would if the
  * browser reimplemented the math.
  *
  * @param {AbortSignal} [signal] cancels on unmount, so a slow response cannot

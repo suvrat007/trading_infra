@@ -1,7 +1,7 @@
 /**
  * Which indicators the chart draws, where, and how.
  *
- * The `key` of each entry is the wire name the backend sends — the same string
+ * The `key` of each entry is the wire name the backend sends - the same string
  * in the REST `indicators` object and in a live candle's `indicators` field.
  * That single shared name is the entire contract between the two sides.
  *
@@ -13,11 +13,11 @@
 export const PRICE_PANE = 0;
 
 // ---------------------------------------------------------------------------
-// Overlays — drawn on the price pane, in price units
+// Overlays - drawn on the price pane, in price units
 // ---------------------------------------------------------------------------
 
 /**
- * Note bbMiddle IS an SMA(20) — that is the definition of Bollinger Bands — so
+ * Note bbMiddle IS an SMA(20) - that is the definition of Bollinger Bands - so
  * it sits exactly underneath the SMA 20 line when both are shown. It is drawn
  * dashed and dimmer so the overlap reads as intentional rather than as a bug.
  */
@@ -30,7 +30,7 @@ export const OVERLAY_SERIES = [
 ].map((definition) => ({ ...definition, paneIndex: PRICE_PANE }));
 
 // ---------------------------------------------------------------------------
-// Panels — separate panes below the price, with their own scales
+// Panels - separate panes below the price, with their own scales
 // ---------------------------------------------------------------------------
 
 /**
@@ -100,7 +100,7 @@ export const OVERLAY_GROUPS = [
 ];
 
 /**
- * One toggle per GROUP, not per series — Bollinger is three lines and MACD is
+ * One toggle per GROUP, not per series - Bollinger is three lines and MACD is
  * three series, but each is one idea and one checkbox. `kind` matters because
  * hiding an overlay just hides lines, while hiding a panel must also collapse
  * the empty pane it would leave behind.
@@ -123,7 +123,7 @@ export const TOGGLE_GROUPS = [
  * Everything the chart draws, in one list.
  *
  * Creating, seeding and updating series is identical whether a series sits on
- * the price pane or in a panel — only `paneIndex` and `type` differ. Keeping
+ * the price pane or in a panel - only `paneIndex` and `type` differ. Keeping
  * one list means CandleChart has a single loop for each operation instead of
  * separate code paths for overlays and panels.
  */

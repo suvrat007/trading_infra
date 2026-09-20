@@ -27,13 +27,13 @@ const autoMergeLevel2 = autoMergeLevel2Module.default ?? autoMergeLevel2Module;
  * One store for client-side UI state.
  *
  * Note what is NOT in here: candles and indicator values. Those are server
- * state — owned by the backend, delivered over REST and a WebSocket, and
+ * state - owned by the backend, delivered over REST and a WebSocket, and
  * written straight to the chart's canvas without passing through React. Putting
  * a 200-point series in Redux would mean an action, a reducer pass and a
  * re-render every minute to produce numbers the canvas already has.
  *
  * Redux holds what the USER decides. The server owns the rest. That split is
- * also why persisting the whole store is safe here — there is nothing in it
+ * also why persisting the whole store is safe here - there is nothing in it
  * that would go stale.
  */
 const rootReducer = combineReducers({
@@ -51,7 +51,7 @@ const persistConfig = {
    *
    * autoMergeLevel1 replaces each slice wholesale with whatever was stored, so
    * a toggle group added in a later release would be missing from the
-   * rehydrated state — undefined rather than off, so its toggle could never
+   * rehydrated state - undefined rather than off, so its toggle could never
    * turn it on. Level 2 merges the keys INSIDE each slice over the reducer's
    * initial state, so unknown-to-storage groups keep their default.
    *
@@ -70,7 +70,7 @@ export const store = configureStore({
       serializableCheck: {
         // redux-persist dispatches these with non-serializable payloads (the
         // rehydrate callback). They are internal, so exempt them rather than
-        // switching the whole check off — it still guards our own actions.
+        // switching the whole check off - it still guards our own actions.
         ignoredActions: [FLUSH, REHYDRATE, PAUSE, PERSIST, PURGE, REGISTER],
       },
     }),

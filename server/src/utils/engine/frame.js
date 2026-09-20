@@ -6,7 +6,7 @@ import { ENGINE_ACTION } from '../../constants/engine.js';
  * Date.now() is milliseconds, which is far too coarse: the engine answers in
  * ~14us, so a millisecond clock would report every round trip as 0 or 1.
  * performance.timeOrigin is the process start as a Unix epoch millisecond
- * float, and performance.now() adds sub-millisecond monotonic time since then —
+ * float, and performance.now() adds sub-millisecond monotonic time since then -
  * so the sum is wall-clock time at microsecond resolution.
  *
  * It matters that this is wall clock and not a monotonic counter: the C++ side

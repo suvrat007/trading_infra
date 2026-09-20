@@ -97,5 +97,5 @@ const ok = comparison.compared === STEPS.length
   && engine.malformed === 0
   && engine.pushFailures === 0;
 
-console.log(ok ? '\nPASS — both engines agreed on every candle' : '\nFAIL');
+console.log(ok ? '\nPASS - both engines agreed on every candle' : '\nFAIL');
 process.exit(ok ? 0 : 1);

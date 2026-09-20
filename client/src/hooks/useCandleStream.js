@@ -61,7 +61,7 @@ export const useCandleStream = ({ onCandle, onTick, onSignal, onAccount, onRecon
       };
 
       // 'error' is always followed by 'close', so reconnect logic lives in one
-      // place only — otherwise every failure would schedule two reconnects.
+      // place only - otherwise every failure would schedule two reconnects.
       socket.onerror = () => {};
 
       socket.onclose = () => {

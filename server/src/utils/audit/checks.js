@@ -4,7 +4,7 @@ import { MAX_CLOSE_JUMP_RATIO, SEVERITY } from '../../constants/audit.js';
  * Every per-row integrity check, as data.
  *
  * `condition` is a SQL boolean that is TRUE for a VIOLATING row. Adding a check
- * is one entry here — the query, the API response and the pass/fail summary all
+ * is one entry here - the query, the API response and the pass/fail summary all
  * derive from this list, so nothing can be added in one place and forgotten in
  * another.
  *
@@ -60,7 +60,7 @@ export const ROW_CHECKS = [
     id: 'recordedBeforeItOpened',
     label: 'created_at earlier than open_time',
     severity: SEVERITY.ERROR,
-    why: 'We cannot have recorded a bar before it opened — implies clock skew or a bad import.',
+    why: 'We cannot have recorded a bar before it opened - implies clock skew or a bad import.',
     condition: 'created_at < to_timestamp(open_time / 1000.0)',
   },
   {

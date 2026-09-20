@@ -34,7 +34,7 @@ function LegendRow({ definition, value }) {
       />
       <span className="legend__label">{definition.label}</span>
       <span className={`legend__value${tone}`}>
-        {typeof value === 'number' ? value.toFixed(2) : '—'}
+        {typeof value === 'number' ? value.toFixed(2) : '-'}
       </span>
     </li>
   );

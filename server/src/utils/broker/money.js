@@ -3,13 +3,13 @@
  *
  * Everything else in this system keeps prices as strings precisely so no
  * rounding error can touch them. Doing the broker's arithmetic in JS floats
- * would throw that away at the last step — and cash and PnL are the two numbers
+ * would throw that away at the last step - and cash and PnL are the two numbers
  * where it matters most, because errors ACCUMULATE across every trade rather
  * than being recomputed from scratch like an indicator.
  *
  * Indicators had no choice: an EMA multiplier is irrational and a standard
  * deviation needs a square root, neither of which exists in exact decimal. The
- * broker only ever adds, subtracts and multiplies by a whole quantity — all
+ * broker only ever adds, subtracts and multiplies by a whole quantity - all
  * exactly representable. So there is no excuse for a float here.
  *
  * Representation: a BigInt scaled by 10^8, matching NUMERIC(18,8) in Postgres,
@@ -26,7 +26,7 @@ const DECIMAL_PATTERN = /^-?\d+(\.\d+)?$/;
  *
  * Rejects excess precision rather than truncating it. Silently dropping digits
  * from money is exactly the class of bug this module exists to prevent, and
- * every real input here (Binance, NUMERIC(18,8)) already fits in 8 places —
+ * every real input here (Binance, NUMERIC(18,8)) already fits in 8 places -
  * so more than 8 significant decimals means something upstream is wrong.
  */
 export const parseMoney = (value) => {
@@ -69,7 +69,7 @@ export const formatMoney = (scaled) => {
 /**
  * Cost of `quantity` whole units at `priceScaled`.
  *
- * Scaled x integer stays scaled, so no rescaling and no rounding step — which
+ * Scaled x integer stays scaled, so no rescaling and no rounding step - which
  * is the whole reason quantities are whole units in this design.
  */
 export const notional = (priceScaled, quantity) => priceScaled * BigInt(quantity);
@@ -78,7 +78,7 @@ export const notional = (priceScaled, quantity) => priceScaled * BigInt(quantity
  * How many whole units `cashScaled` can buy at `priceScaled`.
  *
  * Both operands carry the same scale, so it cancels and BigInt division floors
- * — exactly the "no fractional units" rule, for free and without a Math.floor
+ * - exactly the "no fractional units" rule, for free and without a Math.floor
  * on a float that might have landed at 2.9999999999999996.
  */
 export const affordableUnits = (cashScaled, priceScaled) => {
@@ -101,7 +101,7 @@ export const ceilDiv = (numerator, denominator) => {
 /**
  * For JSON and logs ONLY.
  *
- * This is the lossy exit. Never feed the result back into a calculation — the
+ * This is the lossy exit. Never feed the result back into a calculation - the
  * scaled BigInt is the value of record, and this is a rendering of it.
  */
 export const toNumber = (scaled) => Number(formatMoney(scaled));

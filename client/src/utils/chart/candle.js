@@ -19,7 +19,7 @@ export function toChartTime(openTimeMs) {
  *
  * Prices arrive as strings and stay strings all the way from Binance so they
  * remain exact. This is the one place they become numbers, because a canvas
- * needs numbers to compute pixel positions — display only, never a stored or
+ * needs numbers to compute pixel positions - display only, never a stored or
  * traded value.
  */
 export function toChartCandle(candle) {

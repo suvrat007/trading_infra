@@ -8,5 +8,5 @@ export function formatCandleLog(candle) {
 }
 
 export function formatDuplicateLog(k) {
-  return `duplicate ${k.s} ${k.i} ${isoTime(k.t)} — skipped`;
+  return `duplicate ${k.s} ${k.i} ${isoTime(k.t)} - skipped`;
 }

@@ -7,7 +7,7 @@ import { validateStrategyDocument } from './dsl/validate.js';
 /**
  * Seeds the example strategies, once, into an empty table.
  *
- * Only when the table is empty — re-seeding would resurrect examples the user
+ * Only when the table is empty - re-seeding would resurrect examples the user
  * deliberately deleted, and would collide with the unique name index anyway.
  */
 export const seedExampleStrategies = async () => {

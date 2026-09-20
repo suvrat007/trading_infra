@@ -16,7 +16,7 @@ export const strategyRouter = Router();
  *
  * Strategy constructors throw TypeError on a bad period or an unknown
  * parameter. That is a client mistake, not a server fault, so it becomes a 400
- * carrying the constructor's message — which already names what is wrong and
+ * carrying the constructor's message - which already names what is wrong and
  * lists what is valid.
  */
 strategyRouter.post('/strategy/start', asyncHandler(async (req, res) => {
@@ -33,7 +33,7 @@ strategyRouter.post('/strategy/start', asyncHandler(async (req, res) => {
   })
 );
 
-/** POST /api/strategy/stop — stop trading and liquidate at the last price. */
+/** POST /api/strategy/stop - stop trading and liquidate at the last price. */
 strategyRouter.post(
   '/strategy/stop',
   asyncHandler(async (req, res) => {
@@ -41,7 +41,7 @@ strategyRouter.post(
   })
 );
 
-/** GET /api/strategy/status — what is running, and what the UI may offer. */
+/** GET /api/strategy/status - what is running, and what the UI may offer. */
 strategyRouter.get('/strategy/status', (req, res) => {
   res.status(HTTP_STATUS.OK).json(getStrategyStatus());
 });

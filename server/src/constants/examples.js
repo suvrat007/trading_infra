@@ -5,7 +5,7 @@
  * load a working strategy, see how the conditions are put together, and edit it
  * rather than starting from a blank form.
  *
- * These are the SAME logic as EMAStrategy, RSIStrategy and MACDStrategy — the
+ * These are the SAME logic as EMAStrategy, RSIStrategy and MACDStrategy - the
  * Phase 6 parity test asserts the EMA one produces identical signals.
  */
 export const EXAMPLE_STRATEGIES = Object.freeze([
@@ -33,7 +33,7 @@ export const EXAMPLE_STRATEGIES = Object.freeze([
   },
   {
     name: 'EMA cross, not overbought',
-    description: 'Two conditions combined — shows how "all must be true" works.',
+    description: 'Two conditions combined - shows how "all must be true" works.',
     timeframe: '1h',
     params: { overbought: 70 },
     entry: {

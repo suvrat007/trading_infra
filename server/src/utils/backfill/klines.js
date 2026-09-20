@@ -6,7 +6,7 @@ import {
 } from '../../constants/backfill.js';
 
 /**
- * Binance's REST kline is a positional ARRAY, not an object — unlike the
+ * Binance's REST kline is a positional ARRAY, not an object - unlike the
  * WebSocket payload, which uses single-letter keys. Same data, two encodings.
  *
  *   [0] open time   [1] open   [2] high   [3] low   [4] close   [5] volume
@@ -44,7 +44,7 @@ export const buildKlinesUrl = ({ symbol, interval, startTime, endTime, limit }) 
  *
  * Both bounds are inclusive on Binance's side, and the response is ordered
  * oldest first. A 429 means the rate limit was breached and the correct
- * response is to stop the run, not to retry immediately — repeated 429s escalate
+ * response is to stop the run, not to retry immediately - repeated 429s escalate
  * to a temporary IP ban.
  */
 export const fetchKlines = async ({ symbol, interval, startTime, endTime, limit }) => {
@@ -53,7 +53,7 @@ export const fetchKlines = async ({ symbol, interval, startTime, endTime, limit 
   const response = await fetch(url, { signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS) });
 
   if (response.status === 429 || response.status === 418) {
-    throw new Error(`Binance rate limit hit (${response.status}) — stopping this run`);
+    throw new Error(`Binance rate limit hit (${response.status}) - stopping this run`);
   }
 
   if (!response.ok) {

@@ -1,4 +1,4 @@
-/** Same control as the page nav — deliberately the same class, not a copy. */
+/** Same control as the page nav - deliberately the same class, not a copy. */
 export const SideTabs = ({ tabs, active, onSelect }) => (
   <nav className="sidetabs" aria-label="Sidebar tools">
     {tabs.map((tab) => (

@@ -94,9 +94,9 @@ const DEFINITIONS = [
  * Returns BOTH shapes from a single pass, because the two consumers need
  * different things and recomputing for each would be wasteful:
  *
- *   series — full arrays aligned 1:1 with the input candles. What the chart
+ *   series - full arrays aligned 1:1 with the input candles. What the chart
  *            needs to draw a line across history.
- *   latest — the last value of each series as a scalar. What a live WebSocket
+ *   latest - the last value of each series as a scalar. What a live WebSocket
  *            frame needs; sending 200 points to append one candle would be
  *            absurd.
  */

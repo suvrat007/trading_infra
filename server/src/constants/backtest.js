@@ -29,6 +29,6 @@ export const BACKTEST_TIMEOUT_MS = 120_000;
 /**
  * Equity points returned over HTTP. A 200,000-candle run has a point per
  * candle; sending them all would be a ~5 MB response no chart can draw.
- * Downsampled for transport only — metrics are computed on the full curve.
+ * Downsampled for transport only - metrics are computed on the full curve.
  */
 export const EQUITY_POINTS_MAX = 2_000;

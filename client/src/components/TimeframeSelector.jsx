@@ -4,7 +4,7 @@ import { memo } from 'react';
  * Timeframe picker.
  *
  * Every button comes from the server's list. A timeframe with no rows yet is
- * shown but disabled — which is the normal state for 1d in the first day of
+ * shown but disabled - which is the normal state for 1d in the first day of
  * running, and far less confusing than hiding it and having it appear later.
  */
 const TimeframeSelectorImpl = ({ timeframes, selected, onSelect }) => {

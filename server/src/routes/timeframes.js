@@ -17,12 +17,12 @@ export const timeframesRouter = Router();
  * GET /api/timeframes
  *
  * Everything the UI needs to render a timeframe switcher without hardcoding
- * anything — the same reasoning as /api/strategy/status. Adding a timeframe on
+ * anything - the same reasoning as /api/strategy/status. Adding a timeframe on
  * the server makes it appear in the picker with zero frontend changes; a
  * hardcoded list would silently drift the day one is added or removed.
  *
  * Row counts come from the live tables rather than being assumed, so the UI can
- * grey out a timeframe that has no data yet — which is the normal state for 1d
+ * grey out a timeframe that has no data yet - which is the normal state for 1d
  * in the first days of running.
  */
 timeframesRouter.get('/timeframes', async (req, res, next) => {

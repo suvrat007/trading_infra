@@ -13,7 +13,7 @@ import { EQUITY_POINTS_MAX } from '../constants/backtest.js';
  * straight CPU. On the main thread that stalls candle ingestion, the WebSocket
  * and every REST request for the duration.
  *
- * This thread opens its own pool — a pg pool cannot cross a worker boundary.
+ * This thread opens its own pool - a pg pool cannot cross a worker boundary.
  */
 
 /** Every Nth point, so the shape survives but the payload does not explode. */
@@ -56,7 +56,7 @@ const main = async () => {
     : [];
 
   // The bars the backtest actually traded, so the client can draw the trades on
-  // price rather than listing them. OHLC only — the indicator series would
+  // price rather than listing them. OHLC only - the indicator series would
   // double the payload and the chart does not draw them here.
   const priceCandles = downsample(
     data.candles.slice(data.startIndex).map((candle) => ({

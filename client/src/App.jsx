@@ -35,7 +35,7 @@ const latestOf = (series) => {
  *
  * Every hook below stays mounted across page switches on purpose. Moving the
  * stream into the Screener page would tear down the WebSocket and refetch the
- * whole history — 2.6 MB — every time someone looked at their account.
+ * whole history - 2.6 MB - every time someone looked at their account.
  */
 const App = () => {
   const chartRef = useRef(null);
@@ -59,7 +59,7 @@ const App = () => {
   const { accept, syncTo } = useCandleContinuity({
     interval: interval ?? DEFAULT_INTERVAL,
     onGap: useCallback((missing) => {
-      console.warn(`[stream] ${missing} candle(s) missing — refetching history`);
+      console.warn(`[stream] ${missing} candle(s) missing - refetching history`);
       refetch();
     }, [refetch]),
   });
@@ -88,7 +88,7 @@ const App = () => {
   useEffect(() => { chartRef.current?.setSignals(markers); }, [markers]);
 
   // Pages stay MOUNTED and are hidden instead of unmounted. The chart holds its
-  // data imperatively and a backtest result lives in its panel's state — both
+  // data imperatively and a backtest result lives in its panel's state - both
   // would be lost on every page switch. A hidden container measures 0x0, so the
   // chart is told to re-fit when the Screener comes back.
   useEffect(() => {
@@ -117,7 +117,7 @@ const App = () => {
     if (candle.indicators) setIndicatorValues(candle.indicators);
   }, [accept, interval]);
 
-  /** Forming bar. Chart and price only — never continuity, never the strategy. */
+  /** Forming bar. Chart and price only - never continuity, never the strategy. */
   const handleTick = useCallback((tick) => {
     if (tick.interval !== interval) return;
 

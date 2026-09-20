@@ -93,18 +93,18 @@ backtestRouter.post('/backtest', asyncHandler(async (req, res) => {
     res.status(HTTP_STATUS.OK).json({ id, ...payload });
   } catch (err) {
     // RangeError from the loader is the caller asking for data that is not
-    // there — a 400, not a server fault.
+    // there - a 400, not a server fault.
     if (err.kind === 'RangeError' || err.kind === 'TypeError') throw bad(err.message);
     throw err;
   }
 }));
 
-/** GET /api/backtest — the runs still in memory, newest first. */
+/** GET /api/backtest - the runs still in memory, newest first. */
 backtestRouter.get('/backtest', (req, res) => {
   res.status(HTTP_STATUS.OK).json({ runs: listRuns() });
 });
 
-/** GET /api/backtest/:id — a completed run in full. */
+/** GET /api/backtest/:id - a completed run in full. */
 backtestRouter.get('/backtest/:id', (req, res) => {
   const run = getRun(req.params.id);
   if (!run) throw ApiError.notFound(`No backtest run ${req.params.id}`);

@@ -37,7 +37,7 @@ struct Candle {
   /** Exactly what arrived on the wire. Echoed, never recomputed. */
   std::string closeRaw;
 
-  /** Candle open time, epoch milliseconds — the same key Node uses. */
+  /** Candle open time, epoch milliseconds - the same key Node uses. */
   std::int64_t timestamp = 0;
 };
 
@@ -51,7 +51,7 @@ struct Candle {
  * `std::optional` rather than double, because "not computed yet" is a normal
  * state, not an error: SMA(20) has no value for the first 19 candles. A plain
  * double would force a sentinel like 0 or NaN, and 0 is a catastrophic sentinel
- * for a crossover strategy — it would read as "fast is below slow" and fire a
+ * for a crossover strategy - it would read as "fast is below slow" and fire a
  * spurious BUY on the first real value.
  *
  * The named members are the seven the spec calls for, mapped from Node's wire

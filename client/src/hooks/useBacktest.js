@@ -10,7 +10,7 @@ export function useBacktest() {
   const abortRef = useRef(null);
 
   const run = useCallback(async (params) => {
-    // Starting a second run abandons the first — its worker is still charged
+    // Starting a second run abandons the first - its worker is still charged
     // for, but the UI must not show a stale answer.
     abortRef.current?.abort();
     const controller = new AbortController();

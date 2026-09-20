@@ -11,11 +11,11 @@ import {
 import { ema, sma } from './trend.js';
 
 /**
- * Momentum indicators — rate and strength of price movement.
+ * Momentum indicators - rate and strength of price movement.
  *
  * Functions taking `prices` want an array of closes.
  * Functions taking `candles` need { high, low, close } and say so in the name
- * of the parameter — a range indicator cannot be computed from closes alone.
+ * of the parameter - a range indicator cannot be computed from closes alone.
  */
 
 function rsiFromAverages(averageGain, averageLoss) {
@@ -36,7 +36,7 @@ function rsiFromAverages(averageGain, averageLoss) {
  * the lookback. Conventionally >70 is overbought and <30 oversold.
  *
  * Uses WILDER smoothing (alpha = 1/period), not a standard EMA (2/(period+1)).
- * RSI was defined that way in 1978 and every charting platform follows it —
+ * RSI was defined that way in 1978 and every charting platform follows it -
  * substituting a normal EMA yields numbers that look plausible and match
  * nothing.
  *
@@ -148,7 +148,7 @@ export function momentum(prices, period = 10) {
  *   %D = SMA(%K, signalPeriod)
  *
  * When the range is zero (a completely flat window) the formula divides by
- * zero. 50 — the middle of the range — is the meaningful answer.
+ * zero. 50 - the middle of the range - is the meaningful answer.
  */
 export function stochastic(candles, period = 14, signalPeriod = 3) {
   assertCandles(candles, 'candles');
@@ -203,7 +203,7 @@ export function williamsR(candles, period = 14) {
 
 /**
  * Commodity Channel Index: how far the typical price sits from its own average,
- * scaled by MEAN ABSOLUTE deviation — not standard deviation.
+ * scaled by MEAN ABSOLUTE deviation - not standard deviation.
  *
  * The 0.015 constant exists purely to place roughly 70-80% of readings inside
  * +/-100; it has no statistical meaning. Using stdev here (an easy substitution)

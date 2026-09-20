@@ -1,7 +1,7 @@
 /**
  * Translation layer for Binance's wire format. "kline" is their word for a
  * candlestick, and their payload uses single-letter keys. Only this file
- * understands that shape — everything downstream deals in `candle` objects.
+ * understands that shape - everything downstream deals in `candle` objects.
  */
 
 /** True only for a sealed kline. In-progress ticks arrive every ~1-2s with x=false. */

@@ -14,7 +14,7 @@ import { computeIndicators } from './utils/indicators/registry.js';
  * It consumes an EventEmitter and produces an EventEmitter with the same event
  * name and the same candle shape, plus an `indicators` field. That is the whole
  * design: the ingester still knows nothing downstream, and the broadcaster is
- * completely unchanged — it cannot tell whether its source is the raw ingester
+ * completely unchanged - it cannot tell whether its source is the raw ingester
  * or this. Dropping the engine out of the pipeline is a one-line edit in
  * index.js, and adding a second transform later needs no new plumbing.
  */
@@ -33,7 +33,7 @@ let unsubscribe = null;
  * candle, O(lookback) work to learn one new value. At one candle per minute
  * over 200 rows that is microseconds and completely irrelevant. On a tick
  * stream it would be the wrong choice, and you would keep a rolling window in
- * memory and update incrementally — trading simplicity for speed, and taking
+ * memory and update incrementally - trading simplicity for speed, and taking
  * on the state-management problem this design avoids.
  */
 async function calculateFor(candle) {

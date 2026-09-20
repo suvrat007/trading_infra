@@ -9,7 +9,7 @@ import { countCandlesBetween } from '../shared/interval.js';
  * the difference between a backfill that finishes and a backfill that gets the
  * IP rate-limited.
  *
- * Input must be sorted ascending — the SQL that produces it orders explicitly.
+ * Input must be sorted ascending - the SQL that produces it orders explicitly.
  */
 export const groupIntoRanges = (openTimes, intervalMs) => {
   if (openTimes.length === 0) return [];

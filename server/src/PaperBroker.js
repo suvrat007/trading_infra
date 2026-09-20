@@ -11,13 +11,21 @@ import {
 } from './utils/broker/books.js';
 
 /**
- * Virtual broker. No DB handle, no pipeline imports — replayable in a test.
- * Long or short, one position per symbol, perfect instant fills. A short
- * reserves the same cash a long does — full collateral, no margin.
+ * Virtual broker. No DB handle, no pipeline imports - replayable in a test.
+ *
+ * The book is a list of LOTS, keyed by lot id rather than by symbol: a person
+ * can hold several independent trades in the same market, long and short at the
+ * same time, each with its own entry and each closed on its own. A short
+ * reserves the same cash a long does - full collateral, no margin.
+ *
+ * Strategies still get one lot per symbol. Everything below that opens a second
+ * lot is behind `manual`, because a strategy that signalled BUY on every
+ * crossing would otherwise stack lots forever instead of being refused, and
+ * every stored backtest result would silently change meaning.
  */
 export class PaperBroker {
   /** `clock` is injectable so a backtest stamps trades with the candle's time,
-   *  not the wall clock — otherwise two identical runs differ. */
+   *  not the wall clock - otherwise two identical runs differ. */
   constructor({ startingBalance = STARTING_BALANCE, clock = Date.now } = {}) {
     this.startingBalance = parseMoney(startingBalance);
     if (this.startingBalance < 0n) throw new TypeError('startingBalance cannot be negative');
@@ -29,6 +37,12 @@ export class PaperBroker {
     this.marks = new Map();
     this.trades = [];
     this.nextTradeId = 1;
+    this.nextLotId = 1;
+  }
+
+  /** Every open lot in one symbol. Empty when flat. */
+  lotsFor(symbol) {
+    return [...this.positions.values()].filter((lot) => lot.symbol === symbol);
   }
 
   mark(symbol, price) {
@@ -43,45 +57,50 @@ export class PaperBroker {
   }
 
   /**
-   * BUY and SELL are actions, not directions — what they do depends on what is
-   * already held. Flat: BUY opens a long, SELL opens a short. Holding: the same
-   * side adds, the opposite side closes.
-   *
    * @param {string} price candle close as a string, never a float.
    * @param {number|null} quantity units; null means every unit the collateral
    *   affords, which is what a strategy signal has always meant.
-   * @param {boolean} add buy or sell INTO a position already held, averaging
-   *   the entry. Off by default.
-   * @param {boolean} allowShort let SELL on a flat book open a short. Off by
-   *   default, because a strategy signalling SELL before it ever bought has
-   *   always meant "nothing to close" — flipping that would silently rewrite
-   *   what every existing strategy and backtest does.
+   * @param {boolean} manual placed by a person rather than by a strategy. A
+   *   person may hold several lots at once and may open a short; a strategy
+   *   may do neither, so its behaviour is byte-identical to before.
+   *
+   * Strategy path: BUY opens if flat, else ALREADY_LONG. SELL closes the lot,
+   * else NO_POSITION. Manual path: BUY opens a long lot, SELL opens a short
+   * lot, always. Manual closes go through closeLot(), which names the one.
    */
-  executeOrder(signal, price, symbol, { quantity = null, add = false, allowShort = false } = {}) {
+  executeOrder(signal, price, symbol, { quantity = null, manual = false } = {}) {
     const { rejection, priceScaled } = validateOrder(signal, price, symbol);
     if (rejection) return rejection;
 
     this.marks.set(symbol, priceScaled);
 
-    const existing = this.positions.get(symbol);
+    if (manual) {
+      return this.#open(symbol, priceScaled, quantity, signal);
+    }
 
-    if (!existing) {
-      if (signal === SIDE.BUY) return this.#open(symbol, priceScaled, quantity, SIDE.BUY);
+    const [lot] = this.lotsFor(symbol);
 
-      return allowShort
-        ? this.#open(symbol, priceScaled, quantity, SIDE.SELL)
+    if (signal === SIDE.SELL) {
+      return lot
+        ? this.#close(lot, priceScaled)
         : reject(REJECT_REASON.NO_POSITION, `No open position in ${symbol}`);
     }
 
-    if (existing.side !== signal) return this.#close(symbol, priceScaled);
+    return lot
+      ? reject(REJECT_REASON.ALREADY_LONG, `Already long ${lot.quantity} ${symbol}`)
+      : this.#open(symbol, priceScaled, quantity, SIDE.BUY);
+  }
 
-    if (!add) {
-      return existing.side === SIDE.BUY
-        ? reject(REJECT_REASON.ALREADY_LONG, `Already long ${existing.quantity} ${symbol}`)
-        : reject(REJECT_REASON.ALREADY_SHORT, `Already short ${existing.quantity} ${symbol}`);
-    }
+  /** Close one named lot at `price`. The only way a manual position is closed. */
+  closeLot(lotId, price) {
+    const lot = this.positions.get(lotId);
+    if (!lot) return reject(REJECT_REASON.NO_POSITION, `No open lot ${lotId}`);
 
-    return this.#addTo(existing, priceScaled, quantity);
+    const { rejection, priceScaled } = validateOrder(SIDE.SELL, price, lot.symbol);
+    if (rejection) return rejection;
+
+    this.marks.set(lot.symbol, priceScaled);
+    return this.#close(lot, priceScaled);
   }
 
   /**
@@ -92,7 +111,7 @@ export class PaperBroker {
    * true in both directions, so restore() and the books need no notion of side.
    */
   #open(symbol, priceScaled, requested, side) {
-    // BigInt division floors — that is the whole-units rule, for free.
+    // BigInt division floors - that is the whole-units rule, for free.
     const affordable = affordableUnits(this.cash, priceScaled);
     const quantity = requested === null ? affordable : requested;
 
@@ -115,8 +134,11 @@ export class PaperBroker {
 
     this.cash -= cost;
 
-    const position = { symbol, side, quantity, entryPrice: priceScaled, openedAt: this.clock() };
-    this.positions.set(symbol, position);
+    const position = {
+      id: this.nextLotId++,
+      symbol, side, quantity, entryPrice: priceScaled, openedAt: this.clock(),
+    };
+    this.positions.set(position.id, position);
 
     return {
       accepted: true,
@@ -132,65 +154,14 @@ export class PaperBroker {
   }
 
   /**
-   * Buy or sell more of something already held, at a size-weighted average.
-   *
-   * The invariant that matters is `entryPrice x quantity === cash reserved`.
-   * Restored cash is DERIVED from that product, so if the blended price were
-   * merely close, the books would disagree with the balance a little more on
-   * every add. The blend is rounded up and the charge taken from the rounded
-   * basis, not the raw notional — the two differ by under a ten-millionth of a
-   * cent, and that difference is paid, not invented.
-   */
-  #addTo(position, priceScaled, requested) {
-    const affordable = affordableUnits(this.cash, priceScaled);
-    const quantity = requested === null ? affordable : requested;
-
-    if (quantity < MIN_QUANTITY) {
-      return reject(REJECT_REASON.INSUFFICIENT_FUNDS,
-        `${formatMoney(this.cash)} cannot cover ${MIN_QUANTITY} more ${position.symbol}`);
-    }
-
-    const previousBasis = notional(position.entryPrice, position.quantity);
-    const newQuantity = position.quantity + quantity;
-
-    const blended = ceilDiv(previousBasis + notional(priceScaled, quantity), BigInt(newQuantity));
-    const cost = notional(blended, newQuantity) - previousBasis;
-
-    if (cost > this.cash) {
-      return reject(REJECT_REASON.INSUFFICIENT_FUNDS,
-        `${formatMoney(this.cash)} does not cover ${formatMoney(cost)}`);
-    }
-
-    this.cash -= cost;
-    position.quantity = newQuantity;
-    position.entryPrice = blended;
-
-    return {
-      accepted: true,
-      side: position.side,
-      action: position.side === SIDE.BUY ? 'ADD_LONG' : 'ADD_SHORT',
-      symbol: position.symbol,
-      quantity,
-      price: formatMoney(priceScaled),
-      cost: formatMoney(cost),
-      balance: formatMoney(this.cash),
-      position: this.#describe(position),
-    };
-  }
-
-  /**
-   * Close whatever is held, whole.
+   * Close one lot, whole.
    *
    * Both directions return the reserved collateral plus the PnL. For a long
    * that is the sale proceeds; for a short it is the collateral plus what the
    * price fell by. One expression, so the two cannot drift apart.
    */
-  #close(symbol, priceScaled) {
-    const position = this.positions.get(symbol);
-
-    // Normal: a strategy's first crossover often sells into a flat book.
-    if (!position) return reject(REJECT_REASON.NO_POSITION, `No open position in ${symbol}`);
-
+  #close(position, priceScaled) {
+    const symbol = position.symbol;
     const quantity = BigInt(position.quantity);
     const long = position.side === SIDE.BUY;
 
@@ -201,10 +172,11 @@ export class PaperBroker {
     const returned = notional(position.entryPrice, position.quantity) + pnl;
 
     this.cash += returned;
-    this.positions.delete(symbol);
+    this.positions.delete(position.id);
 
     const trade = {
       id: this.nextTradeId++,
+      lotId: position.id,
       symbol,
       side: position.side, // direction of the position that closed
       quantity: position.quantity,
@@ -233,27 +205,28 @@ export class PaperBroker {
     return describePosition(position, this.marks.get(position.symbol));
   }
 
-  /** Liquidate at the last seen price — an unwatched open position is worse. */
+  /** Liquidate at the last seen price - an unwatched open position is worse. */
   closeAllPositions() {
     const results = [];
 
-    for (const symbol of [...this.positions.keys()]) {
-      const mark = this.marks.get(symbol);
+    for (const lot of [...this.positions.values()]) {
+      const mark = this.marks.get(lot.symbol);
 
       if (!mark) {
         results.push(reject(REJECT_REASON.NO_MARK_PRICE,
-          `No price seen for ${symbol}; cannot value the position`));
+          `No price seen for ${lot.symbol}; cannot value the position`));
         continue;
       }
 
-      results.push(this.#close(symbol, mark));
+      results.push(this.#close(lot, mark));
     }
 
     return results;
   }
 
+  /** Any lot at all in this symbol - what a strategy means by "am I in?". */
   hasPosition(symbol) {
-    return this.positions.has(symbol);
+    return this.lotsFor(symbol).length > 0;
   }
 
   getPositions() {
@@ -273,10 +246,11 @@ export class PaperBroker {
     this.trades = parseTradeRows(trades);
 
     for (const position of parsePositionRows(positions)) {
-      this.positions.set(position.symbol, position);
+      this.positions.set(position.id, position);
     }
 
     this.nextTradeId = this.trades.reduce((max, t) => Math.max(max, t.id), 0) + 1;
+    this.nextLotId = [...this.positions.keys()].reduce((max, id) => Math.max(max, id), 0) + 1;
     this.cash = this.startingBalance
       - costBasisOf(this.positions.values())
       + realizedPnlOf(this.trades);
@@ -288,7 +262,7 @@ export class PaperBroker {
     return this.getSummary();
   }
 
-  /** Uninvested cash, not equity — see getSummary(). */
+  /** Uninvested cash, not equity - see getSummary(). */
   getBalance() {
     return formatMoney(this.cash);
   }

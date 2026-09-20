@@ -8,8 +8,8 @@ import {
 /**
  * Owns the strategy control surface.
  *
- * Everything the UI renders — which strategies exist, their parameter names and
- * defaults — comes from /api/strategy/status. Nothing about strategies is
+ * Everything the UI renders - which strategies exist, their parameter names and
+ * defaults - comes from /api/strategy/status. Nothing about strategies is
  * hardcoded here, so adding one on the server makes it appear in the dropdown.
  */
 export const useStrategyControl = () => {
@@ -38,7 +38,7 @@ export const useStrategyControl = () => {
     } catch (err) {
       setError(err.message);
       // Server state is unchanged on a rejected start, but re-read it rather
-      // than assume — the UI must show what IS running, not what we hoped.
+      // than assume - the UI must show what IS running, not what we hoped.
       await load();
       return false;
     } finally {

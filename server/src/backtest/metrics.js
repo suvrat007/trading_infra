@@ -4,13 +4,13 @@ import { getTimeframe } from '../constants/timeframes.js';
 /**
  * Turns a backtest result into the numbers you would judge a strategy by.
  *
- * Money stays exact (scaled BigInt). Ratios are floats — a Sharpe of
+ * Money stays exact (scaled BigInt). Ratios are floats - a Sharpe of
  * 1.2843719 has no more meaning than 1.28, and the inputs are already estimates.
  */
 
 const MS_PER_YEAR = 365 * 24 * 60 * 60 * 1000;
 
-/** Crypto trades 24/7, so a year is 365 days — not the 252 of an equity market. */
+/** Crypto trades 24/7, so a year is 365 days - not the 252 of an equity market. */
 const periodsPerYear = (interval) => {
   const timeframe = getTimeframe(interval);
   return timeframe ? MS_PER_YEAR / timeframe.ms : 365;
@@ -24,7 +24,7 @@ const stdev = (values, average = mean(values)) => {
   return Math.sqrt(variance);
 };
 
-/** Standard deviation of the NEGATIVE returns only — what Sortino uses. */
+/** Standard deviation of the NEGATIVE returns only - what Sortino uses. */
 const downsideDeviation = (returns) => {
   const losses = returns.filter((r) => r < 0);
   if (losses.length < 2) return 0;
@@ -70,7 +70,7 @@ const maxDrawdown = (equity) => {
       worst = fall;
       from = peakTime;
       to = point.time;
-      // The peak AT THE TIME of this drawdown, not the curve's all-time high —
+      // The peak AT THE TIME of this drawdown, not the curve's all-time high -
       // those differ whenever equity later exceeds the pre-drawdown peak, and
       // reporting the wrong one makes the percentage irreconcilable.
       peakValue = peak;
@@ -126,7 +126,7 @@ export const summarise = (result) => {
     netProfit: formatMoney(net),
     totalReturnPercent: totalReturn * 100,
 
-    /** Annualised. Meaningless below a few months — reported, not to be trusted. */
+    /** Annualised. Meaningless below a few months - reported, not to be trusted. */
     cagrPercent: years > 0 && starting > 0n
       ? ((Number(ending) / Number(starting)) ** (1 / years) - 1) * 100
       : 0,
@@ -137,7 +137,7 @@ export const summarise = (result) => {
     /**
      * Return per unit of volatility, annualised. Risk-free rate assumed zero.
      * Flat stretches out of the market count as zero-return periods, which
-     * drags it down — standard, and worth knowing when comparing to a
+     * drags it down - standard, and worth knowing when comparing to a
      * buy-and-hold figure.
      */
     sharpe: volatility > 0 ? (averageReturn / volatility) * Math.sqrt(periods) : 0,
@@ -156,7 +156,7 @@ export const summarise = (result) => {
     grossProfit: formatMoney(grossProfit),
     grossLoss: formatMoney(grossLoss),
 
-    /** Gross profit / gross loss. Infinity when nothing lost — a red flag, not a win. */
+    /** Gross profit / gross loss. Infinity when nothing lost - a red flag, not a win. */
     profitFactor: grossLoss === 0n
       ? (grossProfit > 0n ? Infinity : 0)
       : Number(grossProfit) / Math.abs(Number(grossLoss)),
@@ -180,7 +180,7 @@ export const summarise = (result) => {
 
 /**
  * Buy on the first bar, hold to the last. The benchmark every strategy has to
- * beat — a strategy that underperforms it did worse than doing nothing.
+ * beat - a strategy that underperforms it did worse than doing nothing.
  */
 export const buyAndHold = (result, candles, startIndex) => {
   const first = candles[startIndex];

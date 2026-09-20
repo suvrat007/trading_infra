@@ -4,8 +4,8 @@ import { CROSS } from '../../constants/strategies.js';
  * Detects when one series crosses another.
  *
  * This is THE stateful piece of the whole system, and deliberately so. A cross
- * is defined by two consecutive observations — "a is now above b and was below"
- * — so it cannot be derived from a single candle no matter how many indicators
+ * is defined by two consecutive observations - "a is now above b and was below"
+ * - so it cannot be derived from a single candle no matter how many indicators
  * come with it. The engine that computes indicators is stateless; a strategy
  * cannot be.
  *
@@ -24,7 +24,7 @@ export function createCrossTracker() {
      */
     update(a, b) {
       // Warmup: an indicator that has not produced a value yet must not be
-      // treated as zero, and must not advance the state — otherwise the first
+      // treated as zero, and must not advance the state - otherwise the first
       // real value would look like a cross against nothing.
       if (a === null || a === undefined || !Number.isFinite(a)) return null;
       if (b === null || b === undefined || !Number.isFinite(b)) return null;
@@ -46,7 +46,7 @@ export function createCrossTracker() {
       return isAbove ? CROSS.UP : CROSS.DOWN;
     },
 
-    /** Forget the previous side — used when a strategy is swapped or restarted. */
+    /** Forget the previous side - used when a strategy is swapped or restarted. */
     reset() {
       previousAbove = null;
     },

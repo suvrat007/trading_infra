@@ -27,7 +27,7 @@ import {
  * Recovers candles the live stream never delivered.
  *
  * The WebSocket has no replay buffer, so anything that closed while the server
- * was disconnected — or down, or starting for the first time — exists only in
+ * was disconnected - or down, or starting for the first time - exists only in
  * Binance's REST history. This is the repair path for all of it.
  *
  * Runs on every successful connection of the ingest socket, which covers
@@ -51,7 +51,7 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *    down the expected grid and anti-joining.
  *  - The TRAILING gap runs from our newest row to the last closed candle. SQL
  *    cannot find it, because the expected grid stops at the newest row that
- *    exists — only application code knows what time it is now.
+ *    exists - only application code knows what time it is now.
  *
  * An empty table is neither: there is no grid to compare against, so it seeds a
  * fixed window of recent history instead.
@@ -81,7 +81,7 @@ const findMissing = async (symbol, interval, intervalMs, limit) => {
 
   // The trailing gap is generated here, not in SQL: the expected grid stops at
   // the newest row that exists, so only this side knows what time it is now.
-  // Bounded as well — a server down for a year would otherwise build a
+  // Bounded as well - a server down for a year would otherwise build a
   // half-million-element array to describe a hole one run cannot fill anyway.
   for (
     let t = bounds.newest + intervalMs;
@@ -118,7 +118,7 @@ const fillChunk = async (symbol, interval, chunk) => {
  */
 export const runBackfill = async ({ symbol = SYMBOL, interval = INTERVAL } = {}) => {
   if (running) {
-    console.log(`${LOG_BACKFILL} already running — skipping this trigger`);
+    console.log(`${LOG_BACKFILL} already running - skipping this trigger`);
     return { skipped: true, missing: 0, inserted: 0, deferred: 0 };
   }
 
@@ -151,7 +151,7 @@ export const runBackfill = async ({ symbol = SYMBOL, interval = INTERVAL } = {})
     let inserted = 0;
 
     for (const [index, chunk] of chunks.entries()) {
-      // Spacing between calls, not before the first — no reason to delay the
+      // Spacing between calls, not before the first - no reason to delay the
       // only request when there is just one gap to fill.
       if (index > 0) await sleep(REQUEST_SPACING_MS);
 
@@ -165,7 +165,7 @@ export const runBackfill = async ({ symbol = SYMBOL, interval = INTERVAL } = {})
       );
     }
 
-    // Once per run, not per row — a 5,000-candle fill would otherwise issue
+    // Once per run, not per row - a 5,000-candle fill would otherwise issue
     // 5,000 DELETEs to remove the same handful of rows.
     if (inserted > 0) await pruneSeries(symbol, interval);
 
@@ -211,7 +211,7 @@ export const inspectGaps = async ({ symbol = SYMBOL, interval = INTERVAL } = {})
  *
  * SEQUENTIAL, not parallel. Each run can fetch up to MAX_CANDLES_PER_RUN bars
  * from Binance's REST API, and firing five of those at once is the fastest way
- * to get rate-limited — which would fail the repair it was trying to perform.
+ * to get rate-limited - which would fail the repair it was trying to perform.
  * Five sequential runs at startup cost a few seconds and nothing is waiting.
  *
  * One timeframe failing must not stop the others: a 1d backfill that errors
@@ -230,7 +230,7 @@ export const runBackfillAll = async ({ symbol = SYMBOL, intervals = ACTIVE_TIMEF
   }
 
   const inserted = Object.values(results).reduce((sum, r) => sum + (r.inserted ?? 0), 0);
-  console.log(`${LOG_BACKFILL} sweep complete — ${inserted} candle(s) inserted across ${intervals.length} timeframe(s)`);
+  console.log(`${LOG_BACKFILL} sweep complete - ${inserted} candle(s) inserted across ${intervals.length} timeframe(s)`);
 
   return results;
 };

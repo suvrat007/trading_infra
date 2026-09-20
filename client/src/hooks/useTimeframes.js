@@ -6,7 +6,7 @@ import { fetchTimeframes } from '../utils/api/timeframes.js';
  * The timeframe list, and which one is selected.
  *
  * Selection is held here rather than in App so the "which timeframes exist"
- * question and the "which is chosen" answer cannot disagree — the selection is
+ * question and the "which is chosen" answer cannot disagree - the selection is
  * always seeded from the server's own default, and is never a value the server
  * does not serve.
  */

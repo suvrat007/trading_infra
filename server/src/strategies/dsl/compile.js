@@ -33,7 +33,7 @@ const compileOperand = (operand, params) => {
     }
 
     default:
-      throw new TypeError(`compile: unknown operand "${kind}" — validator should have caught this`);
+      throw new TypeError(`compile: unknown operand "${kind}" - validator should have caught this`);
   }
 };
 
@@ -48,7 +48,7 @@ const COMPARATORS = {
 
 /**
  * Three-valued logic. `all` is false the moment any child is false even if
- * another is unknown — we already know the answer.
+ * another is unknown - we already know the answer.
  */
 const compileAll = (children) => (candle, indicators) => {
   let unknown = false;
@@ -91,7 +91,7 @@ const compileCompare = (op, left, right) => {
 };
 
 /**
- * Each cross node owns its tracker — sharing one across nodes makes both fire at random.
+ * Each cross node owns its tracker - sharing one across nodes makes both fire at random.
  * A null operand must NOT advance it, or the first real value looks like a cross.
  */
 const compileCross = (direction, left, right, trackers, path) => {
@@ -139,7 +139,7 @@ const compileCondition = (node, path, params, trackers) => {
       );
 
     default:
-      throw new TypeError(`compile: unknown node "${kind}" — validator should have caught this`);
+      throw new TypeError(`compile: unknown node "${kind}" - validator should have caught this`);
   }
 };
 

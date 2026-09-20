@@ -1,5 +1,5 @@
 /**
- * The vocabulary of a user-defined strategy — everything a user may express.
+ * The vocabulary of a user-defined strategy - everything a user may express.
  * A rule is data, not code: never eval or Function() a user string.
  */
 
@@ -24,7 +24,7 @@ export const OPERAND = Object.freeze({
 
 export const OPERAND_KEYS = Object.freeze(Object.values(OPERAND));
 
-/** open_time and symbol are excluded — comparing a timestamp to a price is always a bug. */
+/** open_time and symbol are excluded - comparing a timestamp to a price is always a bug. */
 export const PRICE_FIELDS = Object.freeze(['open', 'high', 'low', 'close', 'volume']);
 
 export const CROSS_DIRECTION = Object.freeze({ ABOVE: 'above', BELOW: 'below' });
@@ -44,7 +44,7 @@ export const MAX_PARAM_NAME_LENGTH = 40;
 
 export const PARAM_NAME_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]{0,39}$/;
 
-/** null means "warming up", which is not false — see Strategy.readIndicators. */
+/** null means "warming up", which is not false - see Strategy.readIndicators. */
 export const VERDICT = Object.freeze({ TRUE: true, FALSE: false, UNKNOWN: null });
 
 export const DSL_ERROR = Object.freeze({

@@ -9,7 +9,7 @@ export const SQL_INSERT_CANDLE = `
 
 // The chart wants the newest N candles, drawn oldest -> newest.
 // Inner query: ORDER BY open_time DESC + LIMIT walks the index backwards and
-// stops after N rows — it never reads or sorts the rest of the table.
+// stops after N rows - it never reads or sorts the rest of the table.
 // Outer query: flips those N rows into ascending order for the client.
 // Doing it in one pass (ORDER BY open_time ASC LIMIT N) would return the
 // OLDEST N candles, which is the wrong end of the table.
@@ -40,7 +40,7 @@ export const SQL_CANDLE_BOUNDS = `
  *
  * generate_series lays down every open_time that SHOULD exist between the
  * oldest and newest rows we hold, at one interval per step; the anti-join keeps
- * only the ones that do not. This finds gaps in the middle of history — it
+ * only the ones that do not. This finds gaps in the middle of history - it
  * cannot find a gap at the end, because the series stops at the newest row we
  * have. The trailing gap (everything since our newest candle) is computed in
  * application code, which knows what time it is now.
@@ -119,23 +119,26 @@ export const SQL_AUDIT_RECENT_SAMPLE = `
 
 /** Timestamps arrive as epoch ms from the broker; Postgres wants an instant. */
 export const SQL_INSERT_POSITION = `
-  INSERT INTO positions (symbol, side, quantity, entry_price, opened_at)
-  VALUES ($1, $2, $3, $4, to_timestamp($5 / 1000.0))
-  -- Adding to a position rewrites size and blended entry; opened_at is left
-  -- alone so the row still records when the position was FIRST opened.
-  ON CONFLICT (symbol) DO UPDATE
-     SET side = EXCLUDED.side,
-         quantity = EXCLUDED.quantity,
-         entry_price = EXCLUDED.entry_price
+  INSERT INTO positions (lot_id, symbol, side, quantity, entry_price, opened_at)
+  VALUES ($1, $2, $3, $4, $5, to_timestamp($6 / 1000.0))
   RETURNING id
 `;
 
+/** Newest stored close, to seed the broker's mark before any candle closes. */
+export const SQL_LATEST_CLOSE = `
+  SELECT close
+  FROM candles
+  WHERE symbol = $1
+  ORDER BY open_time DESC
+  LIMIT 1
+`;
+
 export const SQL_DELETE_POSITION = `
-  DELETE FROM positions WHERE symbol = $1 RETURNING id
+  DELETE FROM positions WHERE lot_id = $1 RETURNING id
 `;
 
 export const SQL_SELECT_POSITIONS = `
-  SELECT symbol, side, quantity, entry_price,
+  SELECT lot_id, symbol, side, quantity, entry_price,
          (extract(epoch FROM opened_at) * 1000)::bigint AS opened_at
   FROM positions
   ORDER BY opened_at ASC

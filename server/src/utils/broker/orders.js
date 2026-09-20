@@ -3,7 +3,7 @@ import { parseMoney } from './money.js';
 
 export const reject = (reason, detail) => ({ accepted: false, reason, detail });
 
-/** @returns {{rejection}|{priceScaled}} — shape of the order, before any state is touched. */
+/** @returns {{rejection}|{priceScaled}} - shape of the order, before any state is touched. */
 export const validateOrder = (signal, price, symbol) => {
   if (signal !== SIDE.BUY && signal !== SIDE.SELL) {
     return { rejection: reject(REJECT_REASON.INVALID_SIGNAL, `Unknown signal "${signal}"`) };

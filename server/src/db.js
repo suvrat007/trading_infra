@@ -4,7 +4,7 @@ import { SQL_HEALTHCHECK } from './constants/sql.js';
 import { LOG_DB } from './constants/logging.js';
 
 // Prices stay strings end to end: Binance sends them as strings, and the pg
-// default parser leaves NUMERIC as a string. Both are deliberate — the moment
+// default parser leaves NUMERIC as a string. Both are deliberate - the moment
 // a price becomes a JS float you have accepted rounding error into money.
 // int8 is the exception: open_time in ms is far below MAX_SAFE_INTEGER, and
 // lightweight-charts wants a number.

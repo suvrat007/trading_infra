@@ -30,7 +30,7 @@ export const intervalToMs = (interval) => {
 /**
  * The open_time of the most recent candle that has actually CLOSED.
  *
- * The bar covering "now" is still forming, so it is not missing — it has not
+ * The bar covering "now" is still forming, so it is not missing - it has not
  * happened yet. Treating it as a gap would make every backfill run chase a
  * candle that does not exist and log a permanent phantom hole.
  */

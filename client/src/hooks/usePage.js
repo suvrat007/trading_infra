@@ -22,7 +22,7 @@ export function usePage() {
     return () => window.removeEventListener('hashchange', onChange);
   }, []);
 
-  // Writing the hash fires hashchange, which sets state — one source of truth.
+  // Writing the hash fires hashchange, which sets state - one source of truth.
   const go = useCallback((id) => { window.location.hash = `/${id}`; }, []);
 
   return { page, go };

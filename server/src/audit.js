@@ -31,7 +31,7 @@ import { intervalToMs, latestClosedOpenTime } from './utils/shared/interval.js';
  *
  * The first three are pure SQL and cheap enough to expose on a plain GET. The
  * fourth is the only one that can catch a candle which is internally perfect and
- * simply wrong, and the only one that spends an API request — so it is opt-in.
+ * simply wrong, and the only one that spends an API request - so it is opt-in.
  */
 
 const ROW_CHECK_QUERY = buildRowCheckQuery();
@@ -93,7 +93,7 @@ export const runAudit = async ({
   ];
 
   // Freshness is about the newest candle's AGE, which no row-level check can
-  // see — an empty table and a stalled ingester both pass every other test.
+  // see - an empty table and a stalled ingester both pass every other test.
   const newestClosed = latestClosedOpenTime(intervalMs);
   const behind = gaps.newest === null
     ? null
@@ -144,7 +144,7 @@ export const runAudit = async ({
   }
 
   console.log(
-    `${LOG_AUDIT} ${symbol} ${interval}: ${report.status} — ` +
+    `${LOG_AUDIT} ${symbol} ${interval}: ${report.status} - ` +
     `${report.candles} candles, ${report.errors} error(s), ${report.warnings} warning(s), ` +
     `${report.completeness.missing} missing` +
     (report.source ? `, ${report.source.mismatched}/${report.source.compared} mismatched vs source` : '') +
@@ -163,7 +163,7 @@ let auditTimer = null;
 /**
  * Run the audit and act on what it finds.
  *
- * Acting is the point. An audit nobody reads is a report, not a guard — so a
+ * Acting is the point. An audit nobody reads is a report, not a guard - so a
  * completeness failure schedules the repair that fixes it, rather than waiting
  * for someone to notice a number on an endpoint.
  *
@@ -181,7 +181,7 @@ const auditAndRepair = async ({ symbol, interval, label }) => {
 
     if (report.errors > 0) {
       console.error(
-        `${LOG_AUDIT} ${label}: ${report.errors} INTEGRITY ERROR(S) — ` +
+        `${LOG_AUDIT} ${label}: ${report.errors} INTEGRITY ERROR(S) - ` +
         report.checks.filter((c) => !c.passed && c.severity === SEVERITY.ERROR)
           .map((c) => `${c.label} x${c.violations}`).join(', ')
       );
@@ -189,7 +189,7 @@ const auditAndRepair = async ({ symbol, interval, label }) => {
 
     if (report.completeness.missing > 0) {
       console.warn(
-        `${LOG_AUDIT} ${label}: ${report.completeness.missing} candle(s) missing — repairing`
+        `${LOG_AUDIT} ${label}: ${report.completeness.missing} candle(s) missing - repairing`
       );
       await runBackfill({ symbol, interval });
     }
@@ -208,7 +208,7 @@ const auditAndRepair = async ({ symbol, interval, label }) => {
  *
  * The boot run matters most: it reports the state of the data the server is
  * about to serve, before anyone queries it. It logs rather than exits, because
- * the audit endpoint is how you would diagnose the problem — a server that
+ * the audit endpoint is how you would diagnose the problem - a server that
  * refuses to start over a data issue takes its own diagnostics down with it.
  */
 export const startAuditSchedule = ({ symbol = SYMBOL, intervals = ACTIVE_TIMEFRAMES } = {}) => {

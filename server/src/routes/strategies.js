@@ -29,7 +29,7 @@ const parseId = (raw) => {
 
 /**
  * Validated on WRITE only. Once a row is in the table it is trusted, so reads
- * stay a plain select — and a document that somehow became invalid still loads,
+ * stay a plain select - and a document that somehow became invalid still loads,
  * which is what lets you open and fix it.
  */
 const assertValid = (document) => {
@@ -53,7 +53,7 @@ const shape = (row) => ({
   updatedAt: row.updated_at,
 });
 
-/** Check a draft without saving it — what the builder calls as you type. */
+/** Check a draft without saving it - what the builder calls as you type. */
 strategiesRouter.post('/strategies/validate', (req, res) => {
   res.status(HTTP_STATUS.OK).json(validateStrategyDocument(req.body));
 });
@@ -117,7 +117,7 @@ strategiesRouter.post('/strategies/:id/start', asyncHandler(async (req, res) => 
   try {
     res.status(HTTP_STATUS.OK).json(startStrategy({ name: 'rule', params: rows[0].document }));
   } catch (err) {
-    // A saved document can go stale — an indicator removed from the engine since.
+    // A saved document can go stale - an indicator removed from the engine since.
     if (err instanceof TypeError) throw ApiError.badRequest(ERROR_CODE.INVALID_DOCUMENT, err.message);
     throw err;
   }

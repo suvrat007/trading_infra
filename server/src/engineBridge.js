@@ -26,7 +26,7 @@ import { buildEngineFrame, isActionable, nowMicros, parseEngineSignal } from './
  * Another OBSERVER of the enriched stream, exactly like the strategy runner and
  * continuity: it subscribes, and emits nothing back into the pipeline. Removing
  * it is a one-line edit in index.js, and while it is absent nothing else
- * notices — which is the whole point of putting a second engine behind the same
+ * notices - which is the whole point of putting a second engine behind the same
  * interface the first one uses.
  *
  * Two sockets rather than one, because ZeroMQ sockets are unidirectional by
@@ -81,7 +81,7 @@ const pushedAtUs = new Map();
 const spawnEngine = () => {
   if (!existsSync(ENGINE_BINARY)) {
     throw new Error(
-      `engine binary not found at ${ENGINE_BINARY} — run engine/build.ps1, ` +
+      `engine binary not found at ${ENGINE_BINARY} - run engine/build.ps1, ` +
       `or set ENGINE_AUTOSTART=false to attach to one you started yourself`
     );
   }
@@ -123,7 +123,7 @@ const spawnEngine = () => {
     // has stopped, and nothing else in the process would reveal that.
     console.error(`${LOG_ENGINE} engine exited unexpectedly (${how})`);
     if (ENGINE_TRADES) {
-      console.error(`${LOG_ENGINE} NO ENGINE IS TRADING — restart the server, or set EXECUTION_MODE=node`);
+      console.error(`${LOG_ENGINE} NO ENGINE IS TRADING - restart the server, or set EXECUTION_MODE=node`);
     }
   });
 
@@ -177,7 +177,7 @@ const onSignal = async (raw) => {
   stats.actionable += 1;
 
   if (!ENGINE_TRADES) {
-    console.log(`${LOG_ENGINE} ${signal.action} ${signal.symbol} @ ${signal.price} (shadow — not executed)`);
+    console.log(`${LOG_ENGINE} ${signal.action} ${signal.symbol} @ ${signal.price} (shadow - not executed)`);
     return;
   }
 

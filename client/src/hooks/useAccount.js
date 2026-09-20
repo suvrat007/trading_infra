@@ -5,7 +5,7 @@ import { fetchBalance, fetchPositions, fetchTrades } from '../utils/api/strategy
  * Cash, positions and closed trades.
  *
  * Split by transport on purpose. The WebSocket `account` frame carries the live
- * summary and positions, so those need no polling. It does NOT carry trades —
+ * summary and positions, so those need no polling. It does NOT carry trades -
  * so an account update triggers one small refetch of /api/trades, keeping the
  * blotter identical to the database rather than reconstructed from messages
  * that may have been missed.

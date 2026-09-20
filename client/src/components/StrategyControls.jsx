@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 /**
  * Strategy selection and parameters.
  *
- * The form is generated from `status.defaults` — the server decides which
+ * The form is generated from `status.defaults` - the server decides which
  * strategies exist and which parameters each takes. Adding a strategy on the
  * backend makes it appear here with the right inputs and no frontend change.
  */

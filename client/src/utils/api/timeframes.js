@@ -5,7 +5,7 @@ import { API_BASE_URL, FETCH_TIMEOUT_MS, TIMEFRAMES_ENDPOINT } from '../../const
  *
  * Fetched rather than hardcoded for the same reason the strategy form is
  * generated from the API: a list duplicated in the frontend drifts the day a
- * timeframe is added or removed server-side, and the failure is silent — the
+ * timeframe is added or removed server-side, and the failure is silent - the
  * picker simply stops offering something that exists.
  */
 export async function fetchTimeframes({ symbol, signal } = {}) {

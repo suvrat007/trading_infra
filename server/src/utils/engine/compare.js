@@ -9,8 +9,8 @@ import { DECISION_HISTORY } from '../../constants/engine.js';
  * and whichever lands second does the comparison.
  *
  * That ordering is the reason this is a ledger and not a direct call. The two
- * paths are asynchronous relative to each other — the C++ answer for candle N
- * may arrive before or after JavaScript finishes candle N — so neither can
+ * paths are asynchronous relative to each other - the C++ answer for candle N
+ * may arrive before or after JavaScript finishes candle N - so neither can
  * simply ask the other "what did you decide?".
  */
 

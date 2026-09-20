@@ -3,6 +3,7 @@ import {
   SQL_DELETE_POSITION,
   SQL_INSERT_POSITION,
   SQL_INSERT_TRADE,
+  SQL_LATEST_CLOSE,
   SQL_SELECT_ALL_TRADES,
   SQL_SELECT_POSITIONS,
   SQL_SELECT_TRADES,
@@ -12,6 +13,7 @@ import {
 
 export const savePosition = async (position) => {
   const { rows } = await pool.query(SQL_INSERT_POSITION, [
+    position.id,
     position.symbol,
     position.side,
     position.quantity,
@@ -21,8 +23,14 @@ export const savePosition = async (position) => {
   return rows[0]?.id ?? null;
 };
 
-export const deletePosition = async (symbol) => {
-  const { rowCount } = await pool.query(SQL_DELETE_POSITION, [symbol]);
+/** Newest stored close for a symbol, or null if nothing is stored yet. */
+export const latestClose = async (symbol) => {
+  const { rows } = await pool.query(SQL_LATEST_CLOSE, [symbol]);
+  return rows[0]?.close ?? null;
+};
+
+export const deletePosition = async (lotId) => {
+  const { rowCount } = await pool.query(SQL_DELETE_POSITION, [lotId]);
   return rowCount;
 };
 
@@ -31,15 +39,15 @@ export const deletePosition = async (symbol) => {
  *
  * Two writes, one transaction. Restored cash is derived as
  * `starting - open cost basis + realized PnL`, so a crash between them would
- * drop the position from the cost basis without adding its PnL — the books
+ * drop the position from the cost basis without adding its PnL - the books
  * would silently be wrong by exactly that trade's profit.
  */
-export const closePosition = async (symbol, trade) => {
+export const closePosition = async (lotId, trade) => {
   const client = await pool.connect();
 
   try {
     await client.query('BEGIN');
-    await client.query(SQL_DELETE_POSITION, [symbol]);
+    await client.query(SQL_DELETE_POSITION, [lotId]);
 
     const { rows } = await client.query(SQL_INSERT_TRADE, [
       trade.symbol,

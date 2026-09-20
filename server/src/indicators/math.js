@@ -62,7 +62,7 @@ export function nulls(length) {
   return length > 0 ? new Array(length).fill(null) : [];
 }
 
-/** Mean of values[from, to) — no allocation, unlike slice().reduce(). */
+/** Mean of values[from, to) - no allocation, unlike slice().reduce(). */
 export function mean(values, from, to) {
   let total = 0;
   for (let i = from; i < to; i += 1) total += values[i];
@@ -91,7 +91,7 @@ export function pluck(candles, key) {
   return candles.map((candle) => Number(candle[key]));
 }
 
-/** (high + low + close) / 3 — the "typical price" used by CCI, MFI and VWAP. */
+/** (high + low + close) / 3 - the "typical price" used by CCI, MFI and VWAP. */
 export function typicalPrices(candles) {
   return candles.map((c) => (c.high + c.low + c.close) / 3);
 }
@@ -108,7 +108,7 @@ export function wilderSmooth(previous, value, period) {
 /**
  * Drop leading nulls, run a calculation on the dense remainder, then re-pad.
  *
- * Needed whenever one indicator feeds another — MACD's signal line is an EMA
+ * Needed whenever one indicator feeds another - MACD's signal line is an EMA
  * of the MACD line, which is itself null for its first `slowPeriod - 1` slots.
  * Feeding those nulls straight into an EMA is the single most common MACD bug:
  * the signal line comes out shifted and never matches TradingView.

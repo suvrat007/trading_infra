@@ -19,7 +19,7 @@ const noBroker = (res) =>
     error: { code: 'STRATEGY_NOT_RUNNING', message: 'The strategy runner has not started' },
   });
 
-/** GET /api/trades?limit=200 — closed round trips, newest first. */
+/** GET /api/trades?limit=200 - closed round trips, newest first. */
 accountRouter.get(
   '/trades',
   asyncHandler(async (req, res) => {
@@ -30,7 +30,7 @@ accountRouter.get(
   })
 );
 
-/** GET /api/positions — open positions, marked to the latest price. */
+/** GET /api/positions - open positions, marked to the latest price. */
 accountRouter.get('/positions', (req, res) => {
   const broker = getBroker();
   if (!broker) return noBroker(res);
@@ -39,7 +39,7 @@ accountRouter.get('/positions', (req, res) => {
   res.status(HTTP_STATUS.OK).json({ count: positions.length, positions });
 });
 
-/** GET /api/balance — cash, equity and PnL. */
+/** GET /api/balance - cash, equity and PnL. */
 accountRouter.get('/balance', (req, res) => {
   const broker = getBroker();
   if (!broker) return noBroker(res);

@@ -1,17 +1,17 @@
--- Migration 001 — one physical table per timeframe
+-- Migration 001 - one physical table per timeframe
 --
 -- Turns `candles` into a LIST-partitioned table keyed on "interval", giving a
 -- real separate table per timeframe (candles_1m, candles_5m, candles_15m,
 -- candles_1h, candles_1d) while every query against `candles` keeps working.
 --
 -- All five are native Binance kline intervals, so every bar is what the
--- exchange published — nothing here is aggregated.
+-- exchange published - nothing here is aggregated.
 --
 -- Why partitioning rather than five hand-written tables:
 --
 --   * Every query, the audit, backfill, retention and the REST layer already
 --     take `interval` as a parameter. Five real tables would mean rewriting all
---     of them to pick a table name, and a table name cannot be parameterised —
+--     of them to pick a table name, and a table name cannot be parameterised -
 --     it would have to be interpolated, which is where SQL injection lives.
 --   * Postgres routes INSERTs to the right partition and prunes partitions on
 --     SELECT, so reading 1m data never touches the 1d table.
@@ -36,7 +36,7 @@ BEGIN
     ) INTO already_partitioned;
 
     IF already_partitioned THEN
-        RAISE NOTICE 'candles is already partitioned — nothing to do';
+        RAISE NOTICE 'candles is already partitioned - nothing to do';
         RETURN;
     END IF;
 
@@ -45,7 +45,7 @@ BEGIN
     --
     -- `id` is a plain bigserial, NOT the primary key. Postgres requires every
     -- unique index on a partitioned table to contain the partition key, and
-    -- `id` alone does not — so the identity of a candle is what it always
+    -- `id` alone does not - so the identity of a candle is what it always
     -- really was: (symbol, interval, open_time). `id` survives only because
     -- SQL_INSERT_CANDLE does RETURNING id.
     -- -----------------------------------------------------------------------
@@ -107,14 +107,14 @@ BEGIN
     SELECT count(*) INTO copied_rows FROM candles_partitioned;
 
     IF copied_rows <> source_rows THEN
-        RAISE EXCEPTION 'row count mismatch: % source, % copied — rolling back',
+        RAISE EXCEPTION 'row count mismatch: % source, % copied - rolling back',
             source_rows, copied_rows;
     END IF;
 
     RAISE NOTICE 'copied % rows into partitions', copied_rows;
 
     -- -----------------------------------------------------------------------
-    -- 4. Swap. The old table is KEPT as candles_legacy, not dropped — verify
+    -- 4. Swap. The old table is KEPT as candles_legacy, not dropped - verify
     --    the application first, then drop it by hand.
     -- -----------------------------------------------------------------------
     -- Free the canonical index names before claiming them. The DESC index is
@@ -127,7 +127,7 @@ BEGIN
     ALTER TABLE candles_partitioned RENAME TO candles;
     ALTER INDEX candles_partitioned_key RENAME TO candles_symbol_interval_open_time_key;
 
-    RAISE NOTICE 'swapped. old table kept as candles_legacy — drop it once verified';
+    RAISE NOTICE 'swapped. old table kept as candles_legacy - drop it once verified';
 END $$;
 
 COMMIT;

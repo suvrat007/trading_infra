@@ -4,7 +4,7 @@ import { INDICATOR_PRECISION } from '../../constants/indicators.js';
  * The one place prices stop being exact.
  *
  * Everywhere else in this system prices are strings: Binance sends strings, pg
- * returns NUMERIC as a string, and the API serves strings — all so no rounding
+ * returns NUMERIC as a string, and the API serves strings - all so no rounding
  * error can touch a stored value.
  *
  * Indicators cannot work that way. An EMA multiplier is 2/(period+1), standard

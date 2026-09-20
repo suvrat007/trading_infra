@@ -1,7 +1,7 @@
 import { randomUUID } from 'node:crypto';
 import { BACKTEST_HISTORY } from '../constants/backtest.js';
 
-/** Completed runs, bounded. Deliberately in memory — a backtest is reproducible. */
+/** Completed runs, bounded. Deliberately in memory - a backtest is reproducible. */
 const runs = new Map();
 
 export const saveRun = (payload) => {

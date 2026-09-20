@@ -35,8 +35,8 @@ CREATE INDEX IF NOT EXISTS candles_symbol_interval_open_time_desc_idx
 -- heuristics. A row breaking any of them is corrupt whatever produced it, so
 -- the database refuses it rather than letting an audit discover it an hour
 -- later. Prevention beats detection: there is no window in which bad data
--- exists, and every writer — live ingest, backfill, a psql session, a future
--- importer — is covered without having to remember.
+-- exists, and every writer - live ingest, backfill, a psql session, a future
+-- importer - is covered without having to remember.
 --
 -- Postgres has no ADD CONSTRAINT IF NOT EXISTS, hence the guards, which keep
 -- this file re-runnable.
@@ -67,8 +67,8 @@ BEGIN
     END IF;
 
     -- open_time is epoch MILLISECONDS. Rejecting values below 2001-09-09
-    -- catches the single most likely unit mistake — seconds passed as
-    -- milliseconds — which would otherwise silently place bars in 1970.
+    -- catches the single most likely unit mistake - seconds passed as
+    -- milliseconds - which would otherwise silently place bars in 1970.
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'candles_open_time_is_millis') THEN
         ALTER TABLE candles ADD CONSTRAINT candles_open_time_is_millis CHECK (
             open_time > 1000000000000
@@ -100,9 +100,13 @@ CREATE TABLE IF NOT EXISTS trades (
     closed_at    timestamptz   NOT NULL DEFAULT now()
 );
 
--- Open positions. One row per symbol, mirroring the broker's invariant.
+-- Open positions. One row per LOT: several independent trades may be open in
+-- the same symbol, long and short at once.
 CREATE TABLE IF NOT EXISTS positions (
     id           serial PRIMARY KEY,
+    -- The broker's own key, the way it already numbers trades. Keeping it
+    -- separate from the serial id is what lets the broker stay DB-free.
+    lot_id       bigint        NOT NULL,
     symbol       varchar(20)   NOT NULL,
     -- BUY = long, SELL = short. Same vocabulary as trades.side.
     side         varchar(4)    NOT NULL DEFAULT 'BUY',
@@ -111,8 +115,9 @@ CREATE TABLE IF NOT EXISTS positions (
     opened_at    timestamptz   NOT NULL DEFAULT now()
 );
 
--- One open position per symbol, enforced here rather than trusted in memory.
-CREATE UNIQUE INDEX IF NOT EXISTS positions_symbol_key ON positions (symbol);
+-- One row per lot, enforced here rather than trusted in memory.
+CREATE UNIQUE INDEX IF NOT EXISTS positions_lot_id_key ON positions (lot_id);
+CREATE INDEX IF NOT EXISTS positions_symbol_idx ON positions (symbol);
 
 -- Trade history is read newest-first.
 CREATE INDEX IF NOT EXISTS trades_closed_at_desc_idx ON trades (closed_at DESC);

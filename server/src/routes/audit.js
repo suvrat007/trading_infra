@@ -10,8 +10,8 @@ export const auditRouter = Router();
 /**
  * GET /api/audit?symbol=BTCUSDT&interval=1m&deep=true
  *
- * Reports data integrity across completeness, validity, freshness and — with
- * deep=true — correctness against the exchange.
+ * Reports data integrity across completeness, validity, freshness and - with
+ * deep=true - correctness against the exchange.
  *
  * Returns 200 even when the data is broken: the REQUEST succeeded, and the
  * finding is the payload. A 500 would mean "the audit failed to run", which is

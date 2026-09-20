@@ -48,11 +48,12 @@ const enrichedCandles = startIndicatorEngine(candles);
 startContinuityWatch(candles);
 
 // Reads indicator values, so it must sit after the engine.
-await startStrategyRunner(enrichedCandles);
+// `candles` as well: ticks mark the book so a manual order always has a price.
+await startStrategyRunner(enrichedCandles, { ticks: candles });
 
 startBroadcast(enrichedCandles, {
   snapshot: () => (getBroker() ? [buildAccountMessage(getBroker())] : []),
-  // Live ticks bypass indicators and the strategy — chart only.
+  // Live ticks bypass indicators and the strategy - chart only.
   tickSource: candles,
 });
 
@@ -64,7 +65,7 @@ if (ENGINE_ENABLED) {
   } catch (err) {
     // A missing or broken engine binary must not stop the server. The
     // JavaScript strategy is still subscribed and, outside cpp mode, still
-    // trading — so the system degrades to Phase 4 behaviour rather than dying.
+    // trading - so the system degrades to Phase 4 behaviour rather than dying.
     console.error(`${LOG_ENGINE} bridge failed to start: ${err.message}`);
     console.error(`${LOG_ENGINE} continuing without it (EXECUTION_MODE=${EXECUTION_MODE})`);
   }
@@ -87,10 +88,10 @@ const shutdown = async (signal) => {
   if (shuttingDown) return; // a second Ctrl+C should not race the first
   shuttingDown = true;
 
-  console.log(`\n${LOG_APP} ${signal} — shutting down`);
+  console.log(`\n${LOG_APP} ${signal} - shutting down`);
 
   const forceExit = setTimeout(() => {
-    console.error(`${LOG_APP} shutdown timed out — forcing exit`);
+    console.error(`${LOG_APP} shutdown timed out - forcing exit`);
     process.exit(1);
   }, SHUTDOWN_TIMEOUT_MS);
   forceExit.unref();

@@ -9,7 +9,7 @@ import {
 } from './math.js';
 import { ema, sma } from './trend.js';
 
-/** Volatility indicators — how much the price is moving, not which way. */
+/** Volatility indicators - how much the price is moving, not which way. */
 
 /** Rolling population standard deviation of closes. */
 export function stdDev(prices, period = 20) {
@@ -32,9 +32,9 @@ export function stdDev(prices, period = 20) {
  * Returns the three lines plus two derived readings that are more useful than
  * the bands themselves for building rules:
  *
- *   bandwidth — (upper - lower) / middle. Volatility as a single number; a
+ *   bandwidth - (upper - lower) / middle. Volatility as a single number; a
  *               multi-period low is the "squeeze" that often precedes a move.
- *   percentB  — where price sits across the bands: 0 = lower, 1 = upper.
+ *   percentB  - where price sits across the bands: 0 = lower, 1 = upper.
  *               Comparable across symbols and price levels, unlike the raw
  *               bands, so it is what you would actually put a threshold on.
  *
@@ -98,7 +98,7 @@ export function trueRange(candles) {
 
 /**
  * Average True Range: Wilder-smoothed true range. A pure volatility reading in
- * quote currency — the standard input for position sizing and stop distance.
+ * quote currency - the standard input for position sizing and stop distance.
  */
 export function atr(candles, period = 14) {
   assertCandles(candles, 'candles');
@@ -150,7 +150,7 @@ export function keltnerChannels(candles, period = 20, multiplier = 2, atrPeriod 
  * Historical volatility: standard deviation of LOG returns, annualized.
  *
  * Log returns rather than percentage changes because they are additive over
- * time and symmetric — a +50% then -50% move is not a round trip in percentage
+ * time and symmetric - a +50% then -50% move is not a round trip in percentage
  * terms, but log returns handle it correctly.
  *
  * `periodsPerYear` defaults to 1m candles trading around the clock:

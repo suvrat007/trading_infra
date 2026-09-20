@@ -42,7 +42,7 @@ export const CANDLESTICK_OPTIONS = {
  * Pane sizing, as stretch factors rather than pixels.
  *
  * setHeight() clamps to a 30px minimum and converts to a stretch factor using
- * the pane's CURRENT pixel height — which is garbage before the container has
+ * the pane's CURRENT pixel height - which is garbage before the container has
  * been measured, so the panes came back oversized on the first real layout.
  * Stretch factors are proportional and resolution-independent.
  */
@@ -60,7 +60,7 @@ export const PRICE_FORMAT = {
 };
 
 // ---------------------------------------------------------------------------
-// PnL chart — same palette, no crosshair labels, its own compact axis
+// PnL chart - same palette, no crosshair labels, its own compact axis
 // ---------------------------------------------------------------------------
 
 export const PNL_CHART_OPTIONS = {

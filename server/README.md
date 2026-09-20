@@ -1,10 +1,10 @@
-# Server — Phase 1: Live Market Data Pipeline
+# Server - Phase 1: Live Market Data Pipeline
 
 Three subsystems in one process, wired together only in `src/index.js`:
 
 | Subsystem | Entry | Port | Responsibility |
 |---|---|---|---|
-| Ingest | `src/ingest.js` | — | Binance kline socket -> Postgres, emits `candle` |
+| Ingest | `src/ingest.js` | - | Binance kline socket -> Postgres, emits `candle` |
 | REST API | `src/app.js` | 4000 | `GET /api/candles`, `GET /api/health` |
 | Broadcast | `src/broadcast.js` | 8080 | Fans saved candles out to browser clients |
 
@@ -30,7 +30,7 @@ src/
 ├── ingest.js             Binance socket lifecycle
 ├── broadcast.js          WebSocket server lifecycle
 │
-├── constants/            one file per feature — no magic values in logic files
+├── constants/            one file per feature - no magic values in logic files
 │   ├── env.js            dotenv anchored to server root, not cwd
 │   ├── binance.js        SYMBOL, INTERVAL, stream URL
 │   ├── connection.js     stale timeout, backoff bounds

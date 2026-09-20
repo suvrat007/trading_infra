@@ -4,7 +4,7 @@ import { formatMoney, parseMoney } from '../utils/broker/money.js';
  * Fees and slippage, folded into the fill price.
  *
  * Charging a fee on notional and inflating the price by the same rate are
- * arithmetically identical — price*(1+r)*qty == price*qty + price*qty*r — so
+ * arithmetically identical - price*(1+r)*qty == price*qty + price*qty*r - so
  * this needs no change to PaperBroker. It is also slightly more honest: with an
  * inflated price you can afford marginally fewer units, which is what actually
  * happens when fees come out of the same cash.

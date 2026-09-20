@@ -24,7 +24,7 @@ const isPlainObject = (value) =>
 const keysPresent = (node, allowed) =>
   isPlainObject(node) ? allowed.filter((key) => Object.hasOwn(node, key)) : [];
 
-/** null when unknown OR ambiguous — picking one would run a rule nobody wrote. */
+/** null when unknown OR ambiguous - picking one would run a rule nobody wrote. */
 export const conditionKind = (node) => {
   const found = keysPresent(node, CONDITION_KEYS);
   return found.length === 1 ? found[0] : null;

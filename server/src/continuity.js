@@ -9,7 +9,7 @@ import { intervalToMs } from './utils/shared/interval.js';
  *
  * Backfill already runs whenever the ingest socket connects, which covers
  * startup and outages. What it did not cover is a hole that opens while the
- * socket stays perfectly healthy — an insert that threw and was logged and
+ * socket stays perfectly healthy - an insert that threw and was logged and
  * dropped, a Postgres blip, a constraint rejection. On a socket that stays up
  * for hours, such a hole would sit there until the next reconnect, with the
  * indicator engine quietly computing over a window that has a bar missing.
@@ -71,7 +71,7 @@ export const startContinuityWatch = (source) => {
         // a gap the size of however far back this one reached.
         console.warn(
           `${LOG_CONTINUITY} ${key}: out-of-order candle ${candle.open_time} ` +
-          `(newest is ${lastOpenTime}) — ignored`
+          `(newest is ${lastOpenTime}) - ignored`
         );
         return;
       }
@@ -82,7 +82,7 @@ export const startContinuityWatch = (source) => {
 
       console.warn(
         `${LOG_CONTINUITY} ${key}: ${missing} candle(s) missing before ` +
-        `${new Date(candle.open_time).toISOString()} — scheduling repair`
+        `${new Date(candle.open_time).toISOString()} - scheduling repair`
       );
 
       scheduleRepair(candle.symbol, candle.interval);

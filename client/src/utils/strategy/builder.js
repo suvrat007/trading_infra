@@ -1,13 +1,13 @@
 /**
  * Translates between the editor's flat rows and the nested rule document.
  *
- * The DSL allows arbitrary nesting; this editor exposes ONE level — a list of
+ * The DSL allows arbitrary nesting; this editor exposes ONE level - a list of
  * conditions joined by all/any. That covers nearly every hand-written strategy
  * and keeps the UI a table instead of a tree. A document the editor cannot
  * represent still loads and runs; it is just shown as read-only JSON.
  */
 
-// Ordered so the plain comparisons come first — they are what people reach for.
+// Ordered so the plain comparisons come first - they are what people reach for.
 // Each label completes the sentence "when <left> ___ <right>".
 export const OPERATORS = [
   { id: '>', label: 'is above' },
@@ -30,9 +30,38 @@ export const operandOption = (kind, value) => {
 };
 
 let nextRowId = 1;
+let nextParamId = 1;
 
 /**
- * A new row starts as "when price close is above ___" — a readable sentence
+ * Params as an ordered list, not an object.
+ *
+ * Renaming a key in place would reorder an object and make the rows jump under
+ * the cursor. A list with a stable id per row survives editing the name.
+ */
+export const emptyParam = () => ({ paramId: nextParamId++, name: '', value: '' });
+
+const paramsToRows = (params) =>
+  Object.entries(params ?? {}).map(([name, value]) => ({
+    paramId: nextParamId++, name, value: String(value),
+  }));
+
+const rowsToParams = (rows = []) => {
+  const params = {};
+
+  for (const row of rows) {
+    const name = row.name.trim();
+    if (name !== '') params[name] = Number(row.value);
+  }
+
+  return params;
+};
+
+/** Declared param names, for the operand dropdown. */
+export const paramNames = (rows = []) =>
+  rows.map((row) => row.name.trim()).filter((name) => name !== '');
+
+/**
+ * A new row starts as "when price close is above ___" - a readable sentence
  * with exactly one blank. Starting blank on both sides asked the user to
  * understand the whole grammar before they could fill in anything.
  */
@@ -79,20 +108,33 @@ const nodeToRow = (node) => {
   };
 };
 
-/** A tree this editor can round-trip: one all/any of cross/compare nodes. */
+const isCondition = (node) => Boolean(node && (node.cross || node.compare));
+
+/**
+ * A tree this editor can round-trip: one all/any of cross/compare nodes, OR a
+ * single bare condition.
+ *
+ * The bare form matters - most hand-written strategies are one rule, and the
+ * DSL does not require a wrapper. Rejecting it made three of the four seeded
+ * examples uneditable, and treeToSection quietly returned an EMPTY section for
+ * them, so anything that slipped past this check would have been saved blank.
+ */
 const isFlatTree = (tree) => {
   if (!tree || typeof tree !== 'object') return false;
 
   const key = ['all', 'any'].find((k) => Array.isArray(tree[k]));
-  if (!key) return false;
+  if (!key) return isCondition(tree);
 
-  return tree[key].every((node) => Boolean(node.cross || node.compare));
+  return tree[key].length > 0 && tree[key].every(isCondition);
 };
 
 export const isEditable = (document) =>
   isFlatTree(document?.entry) && isFlatTree(document?.exit);
 
+/** A bare condition becomes an `all` of one - same meaning, editable shape. */
 const treeToSection = (tree) => {
+  if (isCondition(tree)) return { combinator: 'all', rows: [nodeToRow(tree)] };
+
   const combinator = Array.isArray(tree?.any) ? 'any' : 'all';
   return { combinator, rows: (tree?.[combinator] ?? []).map(nodeToRow) };
 };
@@ -103,24 +145,41 @@ export const sectionToTree = (section) => ({
 
 export const emptyDraft = (timeframe = '1m') => ({
   name: '',
+  description: '',
   timeframe,
+  params: [],
   entry: { combinator: 'all', rows: [emptyRow()] },
   exit: { combinator: 'any', rows: [emptyRow()] },
 });
 
 export const documentToDraft = (document) => ({
   name: document.name,
+  description: document.description ?? '',
   timeframe: document.timeframe,
+  params: paramsToRows(document.params),
   entry: treeToSection(document.entry),
   exit: treeToSection(document.exit),
 });
 
-export const draftToDocument = (draft) => ({
-  name: draft.name.trim(),
-  timeframe: draft.timeframe,
-  entry: sectionToTree(draft.entry),
-  exit: sectionToTree(draft.exit),
-});
+/**
+ * Anything the editor does not carry here is DESTROYED on save. `params` and
+ * `description` were both being dropped, which turned loading an example
+ * strategy and pressing Update into a silent corruption - the conditions still
+ * referred to a param the document no longer declared.
+ */
+export const draftToDocument = (draft) => {
+  const params = rowsToParams(draft.params);
+  const description = draft.description?.trim() ?? '';
+
+  return {
+    name: draft.name.trim(),
+    ...(description === '' ? {} : { description }),
+    timeframe: draft.timeframe,
+    ...(Object.keys(params).length === 0 ? {} : { params }),
+    entry: sectionToTree(draft.entry),
+    exit: sectionToTree(draft.exit),
+  };
+};
 
 /** Both sides picked. An unfinished row is incomplete, not wrong. */
 export const isRowComplete = (row) =>
@@ -134,7 +193,7 @@ export const isDraftComplete = (draft) =>
  *
  * Rows the user has not finished are SKIPPED. The server is right that a blank
  * operand is not an indicator, but shouting "unknown indicator" at someone who
- * has not chosen one yet is noise — the disabled Save button says it instead.
+ * has not chosen one yet is noise - the disabled Save button says it instead.
  */
 export const errorsByRow = (errors, draft) => {
   const map = { entry: {}, exit: {}, document: [] };

@@ -8,7 +8,7 @@ import {
 import { sma } from './trend.js';
 
 /**
- * Volume indicators — using the one field price-only indicators throw away.
+ * Volume indicators - using the one field price-only indicators throw away.
  *
  * Volume is what separates a move people participated in from a move that
  * happened on nothing. Every function here takes candles with a `volume`.
@@ -18,7 +18,7 @@ import { sma } from './trend.js';
  * On-Balance Volume: a running total that adds the day's volume on an up close
  * and subtracts it on a down close.
  *
- * The absolute number is meaningless — it depends entirely on where you started
+ * The absolute number is meaningless - it depends entirely on where you started
  * counting. Only its SLOPE carries information, and the classic read is
  * divergence: price making new highs while OBV does not means the move is not
  * being supported by participation.
@@ -45,8 +45,8 @@ export function obv(candles) {
  *
  * Worth being precise about, because it differs from the VWAP traders quote:
  * true VWAP is ANCHORED and resets at the start of each session, so it answers
- * "what is the average fill price today". Crypto has no session — it trades
- * continuously — so an anchored reset would be arbitrary. A rolling window is
+ * "what is the average fill price today". Crypto has no session - it trades
+ * continuously - so an anchored reset would be arbitrary. A rolling window is
  * the honest analogue here, but it is not the same number a stock trader means.
  */
 export function rollingVwap(candles, period = 20) {
@@ -152,7 +152,7 @@ export function accumulationDistribution(candles) {
  * Chaikin Money Flow: the same money-flow volume as A/D, but summed over a
  * fixed window and normalized by volume instead of accumulated forever.
  *
- * That bounds it to -1..+1, which makes it comparable across time and symbols —
+ * That bounds it to -1..+1, which makes it comparable across time and symbols -
  * the thing A/D and OBV cannot do because their level is arbitrary.
  */
 export function chaikinMoneyFlow(candles, period = 20) {
@@ -182,7 +182,7 @@ export function chaikinMoneyFlow(candles, period = 20) {
   return out;
 }
 
-/** Average traded volume — the baseline you compare a volume spike against. */
+/** Average traded volume - the baseline you compare a volume spike against. */
 export function volumeSma(candles, period = 20) {
   assertCandles(candles, 'candles');
   assertVolumes(candles, 'candles');

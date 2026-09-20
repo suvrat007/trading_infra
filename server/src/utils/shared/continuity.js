@@ -9,15 +9,15 @@ export const CANDLE_ORDER = {
 /**
  * Where an arriving candle sits relative to the last one we saw.
  *
- * Candles occupy a fixed time grid, so continuity is arithmetic — noticing that
+ * Candles occupy a fixed time grid, so continuity is arithmetic - noticing that
  * something is missing costs nothing and needs no query. Only an actual
  * discontinuity is worth spending a REST call on.
  *
  *   FIRST     nothing seen yet, nothing to compare against
- *   NEXT      exactly one interval on — the normal case
+ *   NEXT      exactly one interval on - the normal case
  *   DUPLICATE same open_time, e.g. an exchange replay after reconnect
- *   GAP       later than expected — candles were missed
- *   STALE     EARLIER than the last one — out of order or a late duplicate
+ *   GAP       later than expected - candles were missed
+ *   STALE     EARLIER than the last one - out of order or a late duplicate
  *
  * Mirrors the client-side check deliberately. The two run on opposite sides of
  * the socket and catch different things: this one sees candles the DATABASE

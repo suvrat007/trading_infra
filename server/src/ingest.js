@@ -25,7 +25,7 @@ let onConnect = null;
 const armStaleTimer = () => {
   clearTimeout(staleTimer);
   staleTimer = setTimeout(() => {
-    console.warn(`${LOG_INGEST} no data for ${STALE_MS / 1000}s — forcing reconnect`);
+    console.warn(`${LOG_INGEST} no data for ${STALE_MS / 1000}s - forcing reconnect`);
     ws?.terminate(); // terminate, not close: don't wait for a dead peer's FIN
   }, STALE_MS);
 };
@@ -90,7 +90,7 @@ const connect = () => {
     if (!msg.k) return; // not a kline event
 
     // Forming bar: broadcast so the chart ticks live, but never store it and
-    // never let it reach the strategy — it can still reverse before it closes.
+    // never let it reach the strategy - it can still reverse before it closes.
     if (!isClosedKline(msg)) {
       candles.emit('tick', klineToTick(msg.k));
       return;
@@ -116,7 +116,7 @@ const connect = () => {
     attempt += 1;
 
     console.warn(
-      `${LOG_INGEST} closed (${code}${reason?.length ? ` ${reason}` : ''}) — ` +
+      `${LOG_INGEST} closed (${code}${reason?.length ? ` ${reason}` : ''}) - ` +
       `reconnecting in ${delay}ms (attempt ${attempt})`
     );
     setTimeout(connect, delay);

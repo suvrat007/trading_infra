@@ -19,7 +19,7 @@ export const toPnlSeries = (trades) => {
   for (const trade of ordered) {
     cumulative += Number(trade.pnl);
     // Later trades in the same second overwrite earlier ones, leaving the
-    // running total — which is what a cumulative curve should show.
+    // running total - which is what a cumulative curve should show.
     byTime.set(Math.floor(Number(trade.closed_at) / MS_PER_SECOND), cumulative);
   }
 

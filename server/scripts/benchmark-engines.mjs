@@ -4,7 +4,7 @@
  *   EXECUTION_MODE=shadow node scripts/benchmark-engines.mjs [candles]
  *
  * Measures three things, and is careful about what each one contains, because
- * the naive comparison — a JS function call against a C++ process round trip —
+ * the naive comparison - a JS function call against a C++ process round trip -
  * compares different work and flatters whichever side you framed generously.
  *
  *   strategy only   the crossover decision alone. The work Phase 5 set out to
@@ -17,7 +17,7 @@
  *                   at both ends. What the system actually pays.
  *
  * Both paths run the same crossover over the same candles, and the run fails if
- * they ever disagree — a latency comparison between two implementations that
+ * they ever disagree - a latency comparison between two implementations that
  * compute different things measures nothing.
  */
 import { EventEmitter } from 'node:events';
@@ -97,14 +97,14 @@ const header =
   `${'max'.padStart(8)}  ${'mean'.padStart(8)}`;
 
 // ---------------------------------------------------------------------------
-// Path A — JavaScript, in process
+// Path A - JavaScript, in process
 // ---------------------------------------------------------------------------
 
 /**
  * Nanoseconds, monotonic, valid only inside this process.
  *
  * process.hrtime.bigint() counts from an arbitrary origin, so it can never be
- * compared against a timestamp from the engine — but for timing one function
+ * compared against a timestamp from the engine - but for timing one function
  * call it is the right instrument, and the only one here with the resolution to
  * see a crossover check at all.
  */
@@ -149,7 +149,7 @@ const runNodePath = (candles) => {
 };
 
 // ---------------------------------------------------------------------------
-// Path B — C++, over ZeroMQ
+// Path B - C++, over ZeroMQ
 // ---------------------------------------------------------------------------
 
 const waitForCount = async (target) => {
@@ -194,7 +194,7 @@ const runCppPath = async (candles, nodeDecisions) => {
 
 // ---------------------------------------------------------------------------
 
-console.log(`\nPhase 5 benchmark — ${CANDLES} candles (first ${WARMUP} discarded as warmup)\n`);
+console.log(`\nPhase 5 benchmark - ${CANDLES} candles (first ${WARMUP} discarded as warmup)\n`);
 
 const candles = makeCandles(CANDLES);
 
@@ -249,7 +249,7 @@ const speedup = jsEquivalent.p50 / Math.max(1, engine.engineUs.p50);
 const ipcOverhead = engine.roundTripUs.p50 - engine.engineUs.p50;
 const endToEnd = engine.roundTripUs.p50 / Math.max(1, jsEquivalent.p50);
 
-console.log(`\nlike for like — parse + decide + serialise, p50`);
+console.log(`\nlike for like - parse + decide + serialise, p50`);
 console.log(
   `  javascript ${jsEquivalent.p50}us   c++ ${engine.engineUs.p50}us   ->  ` +
   (speedup >= 1 ? `${speedup.toFixed(1)}x faster in C++` : `${(1 / speedup).toFixed(1)}x SLOWER in C++`)

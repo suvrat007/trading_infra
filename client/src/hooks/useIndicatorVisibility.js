@@ -6,7 +6,7 @@ import { selectVisibility, visibilityToggled } from '../store/indicatorVisibilit
 /**
  * Bridges Redux visibility state to the chart.
  *
- * The state lives in Redux because it drives checkboxes — real DOM that React
+ * The state lives in Redux because it drives checkboxes - real DOM that React
  * must render. The chart is told imperatively, because it is a canvas React
  * does not own. This hook is the seam between those two worlds, and it is the
  * only place that knows both exist.

@@ -7,7 +7,7 @@ export const DEFAULT_SYMBOL = 'BTCUSDT';
 /**
  * Only a fallback for the first render, before /api/timeframes answers.
  *
- * The real list — and which one is default — comes from the server, so this is
+ * The real list - and which one is default - comes from the server, so this is
  * never the thing that decides what is shown.
  */
 export const DEFAULT_INTERVAL = '1m';

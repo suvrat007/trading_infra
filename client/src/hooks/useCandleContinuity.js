@@ -15,7 +15,7 @@ import {
  *
  *  1. Drop a STALE candle before it reaches the chart. The library throws on an
  *     out-of-order timestamp, and that throw would land partway through
- *     updating ten series — candle drawn, some indicator lines drawn, the rest
+ *     updating ten series - candle drawn, some indicator lines drawn, the rest
  *     not, and an uncaught error in the socket handler.
  *
  *  2. Notice a GAP and repair it with ONE debounced refetch. Requesting history
@@ -56,7 +56,7 @@ export const useCandleContinuity = ({ interval = DEFAULT_INTERVAL, onGap } = {})
     const drawable = isDrawable(result.order);
 
     // Only advance on candles we actually drew, and never move the marker
-    // backwards — a stale candle must not rewrite where the chart believes it is.
+    // backwards - a stale candle must not rewrite where the chart believes it is.
     if (drawable) lastOpenTimeRef.current = Math.max(openTime, lastOpenTimeRef.current ?? openTime);
 
     if (result.order === CANDLE_ORDER.GAP) {

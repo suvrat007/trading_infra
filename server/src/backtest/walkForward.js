@@ -13,7 +13,7 @@ import { RuleStrategy } from '../strategies/RuleStrategy.js';
  * Each fold optimises on `train` bars, then evaluates the winner on the
  * following `test` bars, and the window slides forward. In-sample results are
  * reported alongside out-of-sample precisely so the gap between them is visible
- * — that gap IS the overfitting.
+ * - that gap IS the overfitting.
  */
 
 /** Every combination of the candidate values, as parameter objects. */

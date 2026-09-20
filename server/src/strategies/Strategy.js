@@ -14,7 +14,7 @@
 export class Strategy {
   /**
    * @param {string} name  human-readable, shown in logs and the UI
-   * @param {object} params  frozen after construction — see below
+   * @param {object} params  frozen after construction - see below
    */
   constructor(name, params = {}) {
     if (new.target === Strategy) {
@@ -61,7 +61,7 @@ export class Strategy {
    * @param {object} indicators  latest scalar value per wire name; may be null
    *                             if the engine failed, and individual values may
    *                             be null while an indicator is still warming up
-   * @param {object} [context]   { hasPosition } — for strategies whose exit
+   * @param {object} [context]   { hasPosition } - for strategies whose exit
    *                             depends on whether we are holding
    * @returns {'BUY'|'SELL'|null}  null on almost every candle
    */
@@ -81,7 +81,7 @@ export class Strategy {
    * Pull this strategy's required indicators out of the payload.
    *
    * Returns null if the payload is missing or any required value has not warmed
-   * up yet — so subclasses can bail with a single check instead of testing each
+   * up yet - so subclasses can bail with a single check instead of testing each
    * value. Warmup is a normal condition, not an error.
    *
    * @protected

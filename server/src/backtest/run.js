@@ -105,7 +105,7 @@ export const runBacktest = ({
 
   // Close anything still open at the last price. An unresolved position would
   // leave the final equity dependent on where the range happened to stop.
-  // Costs apply here too — liquidating is a real trade.
+  // Costs apply here too - liquidating is a real trade.
   if (broker.hasPosition(symbol)) {
     const last = candles.at(-1);
     broker.mark(symbol, applyCosts(last.close, SIDE.SELL, totalBps));
@@ -117,7 +117,7 @@ export const runBacktest = ({
 
   // The liquidation happens ON the last bar, which already has a sample. Pushing
   // would give the curve two points on one timestamp, which the chart's setData
-  // rejects by throwing — blanking the page. Replace that sample instead.
+  // rejects by throwing - blanking the page. Replace that sample instead.
   if (forcedExits.length > 0) {
     const closed = { time: candleTime, equity: Number(broker.getSummary().equity) };
 
@@ -136,7 +136,7 @@ export const runBacktest = ({
   if (unaffordable > 0) {
     const price = Number(candles.at(-1).close);
     warnings.push(
-      `${unaffordable} signal(s) rejected for insufficient funds — one ${symbol} ` +
+      `${unaffordable} signal(s) rejected for insufficient funds - one ${symbol} ` +
       `costs about ${price.toFixed(2)} and this broker buys whole units only. ` +
       `Raise startingBalance above that to trade at all.`
     );

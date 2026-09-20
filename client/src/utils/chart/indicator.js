@@ -25,7 +25,7 @@ function histogramColor(value, definition) {
  *
  * The backend guarantees series[i] describes candles[i], with null wherever the
  * indicator has no value yet. lightweight-charts will not accept a null value,
- * so nulls are DROPPED — the series simply begins at its first real value.
+ * so nulls are DROPPED - the series simply begins at its first real value.
  *
  * Dropping is safe precisely because the nulls are always a leading run: an
  * indicator warms up once and then produces a value for every candle. If a null
@@ -86,7 +86,7 @@ export function toSeriesOptions(definition) {
  * Pin a pane's scale to a fixed range.
  *
  * Returned as an autoscale provider rather than set on the price scale, because
- * this is the series' own claim about its range — RSI is 0-100 by construction,
+ * this is the series' own claim about its range - RSI is 0-100 by construction,
  * not by configuration.
  */
 export function toFixedScaleOptions(fixedScale) {

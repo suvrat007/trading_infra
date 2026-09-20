@@ -4,7 +4,7 @@ import { INDICATOR_KEYS } from '../../constants/indicators.js';
  * Parameter validation for strategies.
  *
  * All of these throw. A bad parameter is a programmer or configuration error
- * caught at CONSTRUCTION, before the strategy ever sees a candle — the
+ * caught at CONSTRUCTION, before the strategy ever sees a candle - the
  * alternative is a strategy that silently reads `undefined` from the indicator
  * payload and therefore never signals, which looks exactly like a strategy that
  * simply has not found a setup yet.
@@ -32,7 +32,7 @@ export function assertInRange(value, name, min, max) {
 
 /**
  * A strategy reads indicators by wire name. If the engine does not produce that
- * name, say so now and list what is available — rather than letting the
+ * name, say so now and list what is available - rather than letting the
  * strategy read undefined on every candle for the life of the process.
  *
  * This is the seam where the strategy layer's dependency on the indicator

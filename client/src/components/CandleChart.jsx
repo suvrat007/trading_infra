@@ -37,13 +37,13 @@ const SERIES_CONSTRUCTORS = {
  *
  * Panes rather than three separate charts. Separate charts would each own their
  * own time scale, so keeping them aligned means subscribing to one chart's
- * visible-range changes and pushing them into the others — a well-known source
+ * visible-range changes and pushing them into the others - a well-known source
  * of feedback loops and drift. Panes share one time axis and one crosshair by
  * construction, so pan, zoom and hover are synchronised with no code at all.
  *
  * The chart is created ONCE and driven imperatively. lightweight-charts owns a
  * canvas and its own state; React must not try to reconcile it. So this renders
- * one <div> that never changes and every update goes through the ref handle —
+ * one <div> that never changes and every update goes through the ref handle -
  * nine series redraw per candle with zero React renders.
  */
 
@@ -102,7 +102,7 @@ const CandleChartImpl = forwardRef(function CandleChart(_props, ref) {
     }
 
     // Panes only exist once a series has been added to them. Sized by stretch
-    // factor, collapsed by default — the visibility effect opens whichever
+    // factor, collapsed by default - the visibility effect opens whichever
     // panels are actually switched on, right after this.
     const panes = chart.panes();
     panes[PRICE_PANE]?.setStretchFactor(PANE_STRETCH.price);
@@ -119,7 +119,7 @@ const CandleChartImpl = forwardRef(function CandleChart(_props, ref) {
     return () => {
       // Must run: the chart holds a canvas, and StrictMode mounts twice in dev.
       // remove() disposes every series and pane it owns, so those need no
-      // individual cleanup — but the Map must be dropped so nothing holds a
+      // individual cleanup - but the Map must be dropped so nothing holds a
       // handle to a destroyed series.
       chart.remove();
       chartRef.current = null;
@@ -139,7 +139,7 @@ const CandleChartImpl = forwardRef(function CandleChart(_props, ref) {
     },
 
     /**
-     * Replace everything — initial load and post-reconnect backfill.
+     * Replace everything - initial load and post-reconnect backfill.
      * Indicators are optional: candles still render if the backend could not
      * compute them.
      */
@@ -184,7 +184,7 @@ const CandleChartImpl = forwardRef(function CandleChart(_props, ref) {
     /**
      * Redraw the bar currently forming.
      *
-     * Candlestick series only — indicators are defined on closed bars, so the
+     * Candlestick series only - indicators are defined on closed bars, so the
      * lines stay put until the bar seals. update() replaces a same-timestamp
      * bar, so the candle grows in place rather than duplicating.
      */

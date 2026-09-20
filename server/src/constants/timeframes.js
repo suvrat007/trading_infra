@@ -4,7 +4,7 @@ import './env.js';
  * Every timeframe the system ingests and stores.
  *
  * All of these are NATIVE Binance kline intervals, so each bar is exactly what
- * the exchange published — not something this system computed. That rules out a
+ * the exchange published - not something this system computed. That rules out a
  * whole class of bug: there is no rollup step, so a gap in one timeframe cannot
  * quietly corrupt another, and every timeframe is repaired by the same backfill
  * that already works.
@@ -39,7 +39,7 @@ export const isKnownTimeframe = (id) => BY_ID.has(String(id));
 /**
  * Which timeframes to subscribe to. Defaults to all of them.
  *
- * `INTERVALS=1m,1h` narrows it — useful when developing, since a 1d bar only
+ * `INTERVALS=1m,1h` narrows it - useful when developing, since a 1d bar only
  * closes once a day and an unused subscription is still an open stream.
  */
 const requested = (process.env.INTERVALS || TIMEFRAME_IDS.join(','))
@@ -71,7 +71,7 @@ export const partitionFor = (id) => {
 };
 
 /**
- * Bars kept per timeframe — the SAME target everywhere, so switching timeframe
+ * Bars kept per timeframe - the SAME target everywhere, so switching timeframe
  * always shows a full window. 5,000 x 5 series x ~265 bytes is under 7 MB.
  *
  * 1d is the practical exception: 5,000 daily bars is 13.7 years and BTCUSDT

@@ -15,13 +15,13 @@ import {
 import { Strategy } from './Strategy.js';
 
 /**
- * RSI mean reversion — the opposite thesis to a crossover strategy.
+ * RSI mean reversion - the opposite thesis to a crossover strategy.
  *
  *   RSI crosses BELOW oversold    -> BUY   (assume the fall is overdone)
  *   RSI crosses ABOVE overbought  -> SELL  (assume the rally is overdone)
  *
  * Note "crosses", not "is". Buying on every candle where RSI < 30 would fire
- * repeatedly all the way down a trend, averaging into a falling market — the
+ * repeatedly all the way down a trend, averaging into a falling market - the
  * classic way this strategy destroys an account. Acting only on the transition
  * gives one signal per excursion.
  *

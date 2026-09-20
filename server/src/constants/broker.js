@@ -1,6 +1,6 @@
 import './env.js';
 
-/** Virtual starting cash. A string, because it is money — see utils/broker/money.js. */
+/** Virtual starting cash. A string, because it is money - see utils/broker/money.js. */
 export const STARTING_BALANCE = process.env.STARTING_BALANCE || '10000.00';
 
 export const SIDE = {
@@ -11,8 +11,8 @@ export const SIDE = {
 /**
  * Orders are rejected far more often than they fail.
  *
- * A rejection is a normal business outcome — no cash, no position, nothing to
- * do — not an exception. Returning a reason instead of throwing means the
+ * A rejection is a normal business outcome - no cash, no position, nothing to
+ * do - not an exception. Returning a reason instead of throwing means the
  * caller handles "did not trade" the same way it handles "traded", and the
  * reason is recorded rather than swallowed.
  */
@@ -32,7 +32,7 @@ export const REJECT_REASON = {
  *
  * Worth being explicit about what this means here: BTC trades around $78,000,
  * so one whole unit costs roughly eight times the entire starting balance. On
- * BTCUSDT this broker can never open a position — every BUY is rejected with
+ * BTCUSDT this broker can never open a position - every BUY is rejected with
  * INSUFFICIENT_FUNDS, correctly and by design.
  *
  * That is a property of the constraints, not a bug, and the rejection is

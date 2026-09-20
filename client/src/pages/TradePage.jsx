@@ -1,7 +1,6 @@
 import { forwardRef, useState } from 'react';
 import { CandleChart } from '../components/CandleChart.jsx';
 import { ChartLegend } from '../components/ChartLegend.jsx';
-import { HoldingsBar } from '../components/HoldingsBar.jsx';
 import { IndicatorToggles } from '../components/IndicatorToggles.jsx';
 import { SideTabs } from '../components/SideTabs.jsx';
 import { StrategyBuilder } from '../components/StrategyBuilder.jsx';
@@ -28,7 +27,6 @@ export const TradePage = forwardRef(function TradePage({
   return (
     <>
       <IndicatorToggles visibility={visibility} onToggle={onToggleIndicator} />
-      <HoldingsBar account={account} symbol={symbol} />
 
       <div className="dashboard">
         <main className="dashboard__main">

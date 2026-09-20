@@ -1,7 +1,7 @@
 import { toChartTime } from './candle.js';
 
 /**
- * Strictly ascending, one point per timestamp — setData THROWS otherwise, and an
+ * Strictly ascending, one point per timestamp - setData THROWS otherwise, and an
  * uncaught throw here unmounts the page. Later wins: it is the settled value.
  */
 const ascending = (points) => {

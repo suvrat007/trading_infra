@@ -1,14 +1,14 @@
 import { assertPeriod, assertSeries, mean, nulls } from './math.js';
 
 /**
- * Trend indicators — moving averages.
+ * Trend indicators - moving averages.
  *
  * Every function here takes an array of closing prices and returns an array of
  * the SAME LENGTH, with `null` in every slot that does not have enough history
  * behind it. That alignment is the contract of this whole module: result[i]
  * always describes candle[i], so the caller can zip them without arithmetic.
  *
- * The alternative — returning only the defined values — forces every consumer
+ * The alternative - returning only the defined values - forces every consumer
  * to re-derive the offset, and someone eventually gets it wrong by one.
  */
 
@@ -41,7 +41,7 @@ export function sma(prices, period) {
  * Exponential Moving Average: weights recent prices more heavily, so it turns
  * faster than an SMA of the same period at the cost of being noisier.
  *
- * Seeded with the SMA of the first `period` values — the standard convention.
+ * Seeded with the SMA of the first `period` values - the standard convention.
  * Seeding with prices[0] instead (also seen in the wild) makes the first
  * several dozen values wrong until the weighting decays the error away.
  */

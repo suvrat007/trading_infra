@@ -14,7 +14,7 @@ export const AccountPage = ({ account, trades, strategy }) => (
     <aside className="dashboard__side">
       <AccountPanel account={account} />
 
-      {/* Starting and stopping is an account action — it moves real (paper)
+      {/* Starting and stopping is an account action - it moves real (paper)
           money. The Screener sidebar is the builder's now. */}
       <StrategyControls
         status={strategy.status}

@@ -17,6 +17,7 @@ export const describePosition = (position, mark) => {
     : price * quantity;
 
   return {
+    id: position.id,
     symbol: position.symbol,
     side: position.side,
     quantity: position.quantity,
@@ -31,6 +32,7 @@ export const describePosition = (position, mark) => {
 
 export const describeTrade = (trade) => ({
   id: trade.id,
+  lotId: trade.lotId ?? null, // which open lot this closed; null for old rows
   symbol: trade.symbol,
   side: trade.side,
   quantity: trade.quantity,

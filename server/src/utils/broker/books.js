@@ -17,6 +17,7 @@ export const marketValueOf = (positions, marks) =>
 export const realizedPnlOf = (trades) => trades.reduce((total, t) => total + t.pnl, 0n);
 
 export const parsePositionRows = (rows) => rows.map((row) => ({
+  id: Number(row.lot_id),
   symbol: row.symbol,
   side: row.side ?? SIDE.BUY,
   quantity: Number(row.quantity),

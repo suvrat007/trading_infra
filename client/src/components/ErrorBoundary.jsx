@@ -1,8 +1,8 @@
 import { Component } from 'react';
 
 /**
- * Without one of these, a single render error unmounts the ENTIRE tree — React
- * has done that since 16 — and the page goes black with the reason only in the
+ * Without one of these, a single render error unmounts the ENTIRE tree - React
+ * has done that since 16 - and the page goes black with the reason only in the
  * console. This keeps the rest of the app alive and shows what broke.
  *
  * Must be a class: there is still no hook equivalent of componentDidCatch.

@@ -38,7 +38,7 @@ const parseLimit = (raw) => {
 
   const limit = Number(raw);
 
-  // Number('') is 0 and Number('12abc') is NaN — check explicitly rather than
+  // Number('') is 0 and Number('12abc') is NaN - check explicitly rather than
   // trusting parseInt, which would happily read "12abc" as 12.
   if (!Number.isInteger(limit) || limit < 1 || limit > MAX_CANDLE_LIMIT) {
     throw ApiError.badRequest(
@@ -52,7 +52,7 @@ const parseLimit = (raw) => {
 /**
  * Query flags arrive as strings ("true"), never booleans. Accept the handful
  * of spellings a client might reasonably send and reject anything else, rather
- * than treating every non-empty string as true — which would make
+ * than treating every non-empty string as true - which would make
  * `?indicators=false` mean the opposite of what it says.
  */
 const parseBooleanFlag = (raw, name) => {
@@ -93,7 +93,7 @@ export const parseAuditQuery = (query = {}) => ({
   deep: parseBooleanFlag(query.deep, 'deep'),
 });
 
-/** GET /api/trades — limit only; trades are not filtered by symbol yet. */
+/** GET /api/trades - limit only; trades are not filtered by symbol yet. */
 export const parseTradesQuery = (query = {}) => ({
   limit: parseLimit(query.limit),
 });

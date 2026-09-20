@@ -1,4 +1,4 @@
-# Client — Live Candlestick Chart
+# Client - Live Candlestick Chart
 
 React + Vite + lightweight-charts. Two data paths into one chart:
 
@@ -8,7 +8,7 @@ mount ──> GET /api/candles?limit=200 ──> series.setData(...)   (once)
 ```
 
 The chart instance is created once and driven through a ref handle, so a live
-candle costs **zero React re-renders** — `update()` touches only the last bar,
+candle costs **zero React re-renders** - `update()` touches only the last bar,
 where `setData()` would rebuild all 200 points and reset the user's pan/zoom.
 
 ## Layout
@@ -34,4 +34,4 @@ Backend must be running first (`cd ../server && npm start`).
 npm run dev      # http://localhost:5173
 ```
 
-Override endpoints with `.env` if needed — see `.env.example`.
+Override endpoints with `.env` if needed - see `.env.example`.

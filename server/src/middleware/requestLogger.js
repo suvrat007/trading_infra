@@ -2,7 +2,7 @@ import { LOG_HTTP } from '../constants/logging.js';
 
 /**
  * Logs on 'finish' rather than on entry, so the line carries the status code
- * and real duration. process.hrtime.bigint() is monotonic — unlike Date.now(),
+ * and real duration. process.hrtime.bigint() is monotonic - unlike Date.now(),
  * an NTP correction cannot make a duration come out negative.
  */
 export function requestLogger(req, res, next) {

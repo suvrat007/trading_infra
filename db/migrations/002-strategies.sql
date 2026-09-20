@@ -1,4 +1,4 @@
--- Migration 002 — user-built strategy documents
+-- Migration 002 - user-built strategy documents
 --
 -- Run with:  psql -U postgres -d trading -f db/migrations/002-strategies.sql
 -- Safe to re-run.
@@ -15,7 +15,7 @@ CREATE TABLE IF NOT EXISTS strategies (
 CREATE UNIQUE INDEX IF NOT EXISTS strategies_name_key ON strategies (lower(name));
 
 -- Shape is enforced in JS by the validator, not here. These two catch a row
--- inserted by something that bypassed it — a psql session, a future importer.
+-- inserted by something that bypassed it - a psql session, a future importer.
 DO $$
 BEGIN
     IF NOT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'strategies_document_is_object') THEN

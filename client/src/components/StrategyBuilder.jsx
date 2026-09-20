@@ -1,15 +1,17 @@
 import { memo } from 'react';
 import { useStrategyBuilder } from '../hooks/useStrategyBuilder.js';
-import { CONST_OPTION, OPERATORS, PRICE_FIELDS, operandOption } from '../utils/strategy/builder.js';
+import {
+  CONST_OPTION, OPERATORS, PRICE_FIELDS, operandOption, paramNames,
+} from '../utils/strategy/builder.js';
 
 /**
  * One dropdown, not a type picker plus a value picker.
  *
- * Splitting them put the type into the sentence — "when price open is at or
- * above indicator vwap20" — where it reads as noise. Grouped options say the
+ * Splitting them put the type into the sentence - "when price open is at or
+ * above indicator vwap20" - where it reads as noise. Grouped options say the
  * same thing without spending a word on it.
  */
-const Operand = ({ kind, value, indicators, onChange, disabled }) => (
+const Operand = ({ kind, value, indicators, params, onChange, disabled }) => (
   <div className="rule__operand">
     <select
       className="rule__pick" disabled={disabled}
@@ -30,6 +32,11 @@ const Operand = ({ kind, value, indicators, onChange, disabled }) => (
       <optgroup label="an indicator">
         {indicators.map((name) => <option key={name} value={`indicator:${name}`}>{name}</option>)}
       </optgroup>
+      {params.length > 0 && (
+        <optgroup label="a setting">
+          {params.map((name) => <option key={name} value={`param:${name}`}>{name}</option>)}
+        </optgroup>
+      )}
       <option value={CONST_OPTION}>a fixed number…</option>
     </select>
 
@@ -42,7 +49,7 @@ const Operand = ({ kind, value, indicators, onChange, disabled }) => (
   </div>
 );
 
-const Section = ({ side, title, hint, section, errors, indicators, builder }) => (
+const Section = ({ side, title, hint, section, errors, indicators, params, builder }) => (
   <div className="rules">
     <div className="rules__head">
       <h3 className="rules__title">{title}</h3>
@@ -69,7 +76,7 @@ const Section = ({ side, title, hint, section, errors, indicators, builder }) =>
             <span className="rule__word">when</span>
 
             <Operand
-              kind={row.leftKind} value={row.leftValue} indicators={indicators} disabled={builder.busy}
+              kind={row.leftKind} value={row.leftValue} indicators={indicators} params={params} disabled={builder.busy}
               onChange={(k, v) => builder.setOperand(side, row.rowId, 'left', k, v)}
             />
 
@@ -81,7 +88,7 @@ const Section = ({ side, title, hint, section, errors, indicators, builder }) =>
             </select>
 
             <Operand
-              kind={row.rightKind} value={row.rightValue} indicators={indicators} disabled={builder.busy}
+              kind={row.rightKind} value={row.rightValue} indicators={indicators} params={params} disabled={builder.busy}
               onChange={(k, v) => builder.setOperand(side, row.rowId, 'right', k, v)}
             />
 
@@ -107,15 +114,16 @@ const Section = ({ side, title, hint, section, errors, indicators, builder }) =>
 
 /**
  * Builds a rule strategy from the indicators the server says it computes.
- * Nothing here is hardcoded — remove an indicator server-side and it vanishes.
+ * Nothing here is hardcoded - remove an indicator server-side and it vanishes.
  */
 const StrategyBuilderImpl = ({ indicators = [], timeframes = [], timeframe = '1m', onChanged }) => {
   const builder = useStrategyBuilder({ timeframe, onChanged });
   const { draft, status, rowErrors } = builder;
+  const params = paramNames(draft.params);
 
   return (
     <section className="panel panel--builder">
-      {/* No title here — the sidebar tab already says "Strategy builder". */}
+      {/* No title here - the sidebar tab already says "Strategy builder". */}
       {builder.editingId && (
         <span className="badge badge--off badge--lone">editing #{builder.editingId}</span>
       )}
@@ -138,16 +146,52 @@ const StrategyBuilderImpl = ({ indicators = [], timeframes = [], timeframe = '1m
             {timeframes.map((t) => <option key={t.id} value={t.id}>{t.label}</option>)}
           </select>
         </label>
+
+        <label className="field">
+          <span className="field__label">note</span>
+          <input
+            className="field__input" value={draft.description} placeholder="what it is for"
+            onChange={(e) => builder.setField('description', e.target.value)} disabled={builder.busy}
+          />
+        </label>
+      </div>
+
+      {/* Named numbers the conditions can refer to, so one edit retunes every
+          place a threshold is used - and so walk-forward has something to sweep. */}
+      <div className="params">
+        <h3 className="rules__title">Settings</h3>
+
+        {draft.params.map((param) => (
+          <div className="params__row" key={param.paramId}>
+            <input
+              className="rule__pick" value={param.name} placeholder="name" disabled={builder.busy}
+              onChange={(e) => builder.setParamField(param.paramId, 'name', e.target.value)}
+            />
+            <input
+              className="rule__num" type="number" value={param.value} placeholder="0"
+              disabled={builder.busy}
+              onChange={(e) => builder.setParamField(param.paramId, 'value', e.target.value)}
+            />
+            <button
+              type="button" className="iconbtn" title="Remove setting" disabled={builder.busy}
+              onClick={() => builder.removeParam(param.paramId)}
+            >&times;</button>
+          </div>
+        ))}
+
+        <button
+          type="button" className="btn btn--ghost" onClick={builder.addParam} disabled={builder.busy}
+        >+ setting</button>
       </div>
 
       <div className="builder__sections">
         <Section
           side="entry" title="Entry" hint="When to open a position"
-          section={draft.entry} errors={rowErrors.entry} indicators={indicators} builder={builder}
+          section={draft.entry} errors={rowErrors.entry} indicators={indicators} params={params} builder={builder}
         />
         <Section
           side="exit" title="Exit" hint="When to close it"
-          section={draft.exit} errors={rowErrors.exit} indicators={indicators} builder={builder}
+          section={draft.exit} errors={rowErrors.exit} indicators={indicators} params={params} builder={builder}
         />
       </div>
 

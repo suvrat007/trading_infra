@@ -58,8 +58,8 @@ export const INDICATOR_PRECISION = 8;
 /**
  * Every wire name the engine can produce.
  *
- * Lives here rather than beside the registry so that strategies — which consume
- * indicator values but must not depend on how they are computed — can validate
+ * Lives here rather than beside the registry so that strategies - which consume
+ * indicator values but must not depend on how they are computed - can validate
  * their parameters against it without importing the engine.
  */
 export const INDICATOR_KEYS = Object.freeze([

@@ -4,10 +4,10 @@ import { SERVER_ROOT } from './env.js';
 /**
  * How signals are produced.
  *
- *   node   — the JavaScript strategy trades. The C++ engine is not started.
- *   shadow — both run. JavaScript trades; C++ decisions are compared against it
+ *   node   - the JavaScript strategy trades. The C++ engine is not started.
+ *   shadow - both run. JavaScript trades; C++ decisions are compared against it
  *            and timed, but never reach the broker.
- *   cpp    — C++ trades. JavaScript still computes a decision, purely so the
+ *   cpp    - C++ trades. JavaScript still computes a decision, purely so the
  *            two can be compared, but does not execute.
  *
  * `node` is the default deliberately: a C++ process that fails to start, or is
@@ -15,7 +15,7 @@ import { SERVER_ROOT } from './env.js';
  *
  * The three modes ARE the strangler fig. The old path keeps running while the
  * new one is proven beside it on live data, and the switch is one environment
- * variable — in both directions.
+ * variable - in both directions.
  */
 export const EXECUTION_MODES = Object.freeze({
   NODE: 'node',
@@ -36,7 +36,7 @@ export const ENGINE_TRADES = EXECUTION_MODE === EXECUTION_MODES.CPP;
 
 /**
  * Node connects; the engine binds. Loopback rather than 0.0.0.0, so the
- * strategy port is not reachable from the network — unlike the WebSocket, this
+ * strategy port is not reachable from the network - unlike the WebSocket, this
  * one would let anyone inject trade signals.
  */
 export const ENGINE_PUSH_ENDPOINT = process.env.ENGINE_PUSH || 'tcp://127.0.0.1:5555';
@@ -53,7 +53,7 @@ export const ENGINE_AUTOSTART = process.env.ENGINE_AUTOSTART !== 'false';
 export const ENGINE_FAST_PERIOD = Number(process.env.ENGINE_FAST_PERIOD || 9);
 export const ENGINE_SLOW_PERIOD = Number(process.env.ENGINE_SLOW_PERIOD || 21);
 
-/** Actions the engine can return. HOLD is a value, not silence — see types.h. */
+/** Actions the engine can return. HOLD is a value, not silence - see types.h. */
 export const ENGINE_ACTION = Object.freeze({
   BUY: 'BUY',
   SELL: 'SELL',

@@ -7,7 +7,7 @@ import { retentionFor } from './constants/timeframes.js';
 /**
  * Keeps the candles table bounded: newest N per (symbol, interval).
  *
- * Runs on the audit cycle rather than per insert — pruning after every candle
+ * Runs on the audit cycle rather than per insert - pruning after every candle
  * would issue 1,440 DELETEs a day to remove one row each.
  */
 
@@ -22,7 +22,7 @@ export const pruneSeries = async (symbol, interval, limit = null) => {
   if (!RETENTION_ENABLED) return 0;
 
   // Per timeframe, not one flat number. 5,000 bars is 3.5 days of 1m data but
-  // 13 years of 1d data — a single cap would starve one end and hoard the
+  // 13 years of 1d data - a single cap would starve one end and hoard the
   // other. An explicit `limit` still wins, for the audit sweep and for tests.
   const cap = limit ?? retentionFor(interval);
 

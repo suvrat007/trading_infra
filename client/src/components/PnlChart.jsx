@@ -11,7 +11,7 @@ import { toPnlSeries } from '../utils/chart/pnl.js';
  * recomputing from the trades table is self-correcting on every update.
  *
  * Redrawn with setData rather than update() because a new trade can change the
- * curve's baseline and scale — and it happens a few times an hour, not per
+ * curve's baseline and scale - and it happens a few times an hour, not per
  * candle, so the O(n) rebuild costs nothing.
  */
 const PnlChartImpl = ({ trades }) => {

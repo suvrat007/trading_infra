@@ -3,7 +3,7 @@ import './env.js';
 export const WS_PORT = Number(process.env.WS_PORT || 8080);
 
 // How often we ping every client. A browser tab that was closed by killing the
-// process, or a laptop that went to sleep, never sends a close frame — without
+// process, or a laptop that went to sleep, never sends a close frame - without
 // this the server holds those sockets open forever and leaks memory.
 export const WS_HEARTBEAT_MS = 30_000;
 

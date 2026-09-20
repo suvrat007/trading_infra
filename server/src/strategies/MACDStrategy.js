@@ -22,8 +22,8 @@ import { Strategy } from './Strategy.js';
  * Unlike EMAStrategy the periods here are not free. The engine publishes ONE
  * MACD, computed at its configured periods, under the fixed wire names `macd`
  * and `macdSignal`. Accepting different periods would produce a strategy whose
- * name claims 5/35/5 while it reads 12/26/9 values — trades recorded under a
- * label that does not describe them — so it is rejected outright.
+ * name claims 5/35/5 while it reads 12/26/9 values - trades recorded under a
+ * label that does not describe them - so it is rejected outright.
  */
 export class MACDStrategy extends Strategy {
   constructor(params = {}) {

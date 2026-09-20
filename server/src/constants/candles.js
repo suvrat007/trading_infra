@@ -9,7 +9,7 @@ export const MAX_CANDLE_LIMIT = Number(process.env.MAX_CANDLE_LIMIT || 5_000);
 export const SYMBOL_PATTERN = /^[A-Z0-9]{4,20}$/;
 
 /**
- * Exactly the timeframes this system ingests — no more.
+ * Exactly the timeframes this system ingests - no more.
  *
  * Previously this listed every Binance interval, which accepted requests for
  * data that was never stored, and included '1M' even though intervalToMs

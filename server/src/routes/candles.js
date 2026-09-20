@@ -15,7 +15,7 @@ export const candlesRouter = Router();
  *
  * Returns the most recent `limit` candles, ordered oldest -> newest.
  * With indicators=true, also returns every indicator as a series aligned 1:1
- * with those candles — series[i] describes candles[i], null where the
+ * with those candles - series[i] describes candles[i], null where the
  * indicator has no value yet.
  */
 candlesRouter.get(

@@ -2,7 +2,7 @@
 
 A C++ strategy execution engine that runs beside the Node server and talks to it
 over ZeroMQ. Node keeps ingestion, indicators, persistence, REST and the browser
-WebSocket; this process does one thing — turn a candle plus its indicators into
+WebSocket; this process does one thing - turn a candle plus its indicators into
 a BUY, SELL or HOLD.
 
 ```
@@ -16,7 +16,7 @@ ingest ──> indicators ──┬──> JS strategy ──> PaperBroker
 ## Build
 
 Needs Visual Studio Build Tools with the C++ workload. CMake and Ninja ship
-inside it, so nothing else has to be installed — `build.ps1` finds them with
+inside it, so nothing else has to be installed - `build.ps1` finds them with
 `vswhere`.
 
 ```powershell
@@ -44,7 +44,7 @@ cached in `engine/build/_deps`.
 .\build\bin\trading_engine.exe --verbose       # log every candle, not just signals
 ```
 
-Normally you do not start it yourself — the Node bridge spawns it.
+Normally you do not start it yourself - the Node bridge spawns it.
 
 ## Wiring it into Node
 
@@ -79,12 +79,12 @@ $env:EXECUTION_MODE = "shadow"; node scripts/benchmark-engines.mjs 1000
 
 1,000 synthetic candles, first 50 discarded as warmup, both paths running the
 same EMA 9/21 crossover over the same data. The run fails if the two engines
-ever disagree — comparing the latency of two implementations that compute
+ever disagree - comparing the latency of two implementations that compute
 different things measures nothing.
 
 **Agreement: 1000/1000 candles, 0 divergences.**
 
-### The strategy call alone — nanoseconds
+### The strategy call alone - nanoseconds
 
 The work Phase 5 set out to move into C++.
 
@@ -93,11 +93,11 @@ The work Phase 5 set out to move into C++.
 | `js onCandle` | 950 | 600 | **700** | 1100 | 2500 | 5100 | 790.8 |
 | `c++ onCandle` | 950 | 200 | **300** | 800 | 1000 | 1500 | 338.5 |
 
-**C++ is 2.3x faster**, and far tighter at the tail — 1,500 ns worst case
+**C++ is 2.3x faster**, and far tighter at the tail - 1,500 ns worst case
 against 5,100 ns. That tail is the more interesting half: JavaScript's worst
 case is garbage collection, which C++ does not have.
 
-### Everything the engine does — microseconds
+### Everything the engine does - microseconds
 
 Parse JSON, decide, serialise JSON. The same span on both sides.
 
@@ -119,7 +119,7 @@ the second one is what the system actually pays.
 `nlohmann/json` is a convenience-first library that builds a full DOM of
 `std::string` and `std::map` nodes; V8's `JSON.parse` is hand-tuned native code
 that has had enormous effort spent on it. Writing C++ does not automatically
-beat JavaScript — it beats it where the work is arithmetic and branches, and
+beat JavaScript - it beats it where the work is arithmetic and branches, and
 loses where the work is a library someone else optimised harder.
 
 **Why the round trip costs 123 µs.** Serialise, write to a loopback TCP socket,
@@ -144,13 +144,13 @@ The 123 µs of IPC is a **fixed cost per message**, while the C++ advantage is
 
 - **Per-tick strategies**, thousands of messages a second, where JavaScript's GC
   pauses land in the tail instead of the mean.
-- **Expensive strategies** — a large order book, an optimiser, a model — where
+- **Expensive strategies** - a large order book, an optimiser, a model - where
   the compute dwarfs 123 µs.
 - **Batching**, sending many candles per message, which amortises IPC.
 - **Shared memory instead of TCP**, which removes most of the 123 µs.
 
-The honest conclusion is that Phase 5 built the *mechanism* — a proven,
-swappable, measured seam between two languages — and demonstrated that at one
+The honest conclusion is that Phase 5 built the *mechanism* - a proven,
+swappable, measured seam between two languages - and demonstrated that at one
 candle per minute it does not pay for itself yet. Knowing that with numbers is
 the point.
 
@@ -166,7 +166,7 @@ Things that would have made these numbers wrong:
   is now timed on **one clock**, stamped before `push.send` and read on arrival.
 - **Microseconds for the strategy call.** A crossover check is two lookups and a
   comparison; in microseconds it reads 0 or 1. Both sides now report nanoseconds
-  — `std::chrono::steady_clock` in C++, `process.hrtime.bigint()` in Node.
+  - `std::chrono::steady_clock` in C++, `process.hrtime.bigint()` in Node.
 - **No warmup.** The first frame measured 100 µs against 14 µs after it: cold
   instruction cache, first allocations, and on the JS side V8 still interpreting
   before it compiles. The first 50 candles are discarded on both paths.
@@ -200,5 +200,5 @@ On the Node side: `server/src/engineBridge.js`, `server/src/constants/engine.js`
 - A stalled consumer blocks the send for the full 1 s timeout, throttling candle
   intake meanwhile. The failure is loud rather than silent, which was the
   intent, but a sender thread would avoid it.
-- No authentication on either port. They bind to loopback only — unlike the
+- No authentication on either port. They bind to loopback only - unlike the
   browser WebSocket, this port would let anyone inject trade signals.

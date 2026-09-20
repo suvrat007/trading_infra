@@ -43,7 +43,7 @@ const stats = (samples) => {
   };
 };
 
-/** Microseconds, one decimal — everything here is measured in ns internally. */
+/** Microseconds, one decimal - everything here is measured in ns internally. */
 const us = (nanos) => (nanos / 1000).toFixed(1);
 
 const results = [];
@@ -65,7 +65,7 @@ const rawFrame = JSON.stringify({
   },
 });
 
-console.log(`\nStage timing — ${N} iterations each (first ${WARMUP} discarded)\n`);
+console.log(`\nStage timing - ${N} iterations each (first ${WARMUP} discarded)\n`);
 
 // ---------------------------------------------------------------------------
 // 1. Parse the Binance frame
@@ -83,7 +83,7 @@ console.log(`\nStage timing — ${N} iterations each (first ${WARMUP} discarded)
 }
 
 // ---------------------------------------------------------------------------
-// 2. INSERT — into the throwaway series
+// 2. INSERT - into the throwaway series
 // ---------------------------------------------------------------------------
 {
   const samples = [];
@@ -108,7 +108,7 @@ console.log(`\nStage timing — ${N} iterations each (first ${WARMUP} discarded)
 }
 
 // ---------------------------------------------------------------------------
-// 3. PRUNE — the retention delete, run against the throwaway series
+// 3. PRUNE - the retention delete, run against the throwaway series
 // ---------------------------------------------------------------------------
 {
   const samples = [];
@@ -122,7 +122,7 @@ console.log(`\nStage timing — ${N} iterations each (first ${WARMUP} discarded)
 }
 
 // ---------------------------------------------------------------------------
-// 4. SELECT 200 candles — against the REAL series (read only)
+// 4. SELECT 200 candles - against the REAL series (read only)
 // ---------------------------------------------------------------------------
 let realRows = [];
 {
@@ -138,7 +138,7 @@ let realRows = [];
 }
 
 // ---------------------------------------------------------------------------
-// 5. Indicators — 29 of them over those 200 candles
+// 5. Indicators - 29 of them over those 200 candles
 // ---------------------------------------------------------------------------
 let numeric = [];
 {
@@ -224,7 +224,7 @@ const totalUs99 = totalP99 / 1000;
 console.log(`\n  hot path p50 = ${totalUs.toFixed(0)} us,  p99 = ${totalUs99.toFixed(0)} us\n`);
 
 // ---------------------------------------------------------------------------
-// The scaling table — this is the actual answer
+// The scaling table - this is the actual answer
 // ---------------------------------------------------------------------------
 const RATES = [
   ['1m  (today)', 60_000_000],
@@ -247,7 +247,7 @@ for (const [label, budget] of RATES) {
   const duty99 = (totalUs99 / budget) * 100;
 
   const verdict =
-    duty99 > 100 ? 'IMPOSSIBLE — falls behind'
+    duty99 > 100 ? 'IMPOSSIBLE - falls behind'
     : duty99 > 70 ? 'saturated'
     : duty99 > 30 ? 'tight'
     : duty99 > 5 ? 'comfortable'

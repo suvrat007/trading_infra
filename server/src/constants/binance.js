@@ -6,7 +6,7 @@ export const SYMBOL = (process.env.SYMBOL || 'BTCUSDT').toUpperCase();
 /**
  * The timeframe used when a caller does not name one.
  *
- * It no longer decides what gets INGESTED — every timeframe in
+ * It no longer decides what gets INGESTED - every timeframe in
  * ACTIVE_TIMEFRAMES is ingested. This is only the fallback for REST queries and
  * the welcome frame. Kept under the old name so the audit, backfill and
  * validation layers keep a sensible default.
@@ -25,7 +25,7 @@ export const KLINE_STREAMS = ACTIVE_TIMEFRAMES.map(
  * endpoint.
  *
  * Five separate sockets would mean five reconnect loops, five stale-data
- * watchdogs and five backoff states — five times the ways to be half-connected
+ * watchdogs and five backoff states - five times the ways to be half-connected
  * without noticing. One socket has exactly the failure modes we already handle.
  *
  * The combined endpoint wraps each event: {stream, data} rather than the bare

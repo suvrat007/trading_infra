@@ -11,6 +11,7 @@ import {
   documentToDraft,
   draftToDocument,
   emptyDraft,
+  emptyParam,
   emptyRow,
   errorsByRow,
   isDraftComplete,
@@ -96,12 +97,23 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
       row[`${operand}Value`] = value;
     }), [update]);
 
+  const setParamField = useCallback((paramId, field, value) =>
+    update((d) => {
+      const param = d.params.find((p) => p.paramId === paramId);
+      if (param) param[field] = value;
+    }), [update]);
+
+  const addParam = useCallback(() => update((d) => { d.params.push(emptyParam()); }), [update]);
+
+  const removeParam = useCallback((paramId) =>
+    update((d) => { d.params = d.params.filter((p) => p.paramId !== paramId); }), [update]);
+
   const addRow = useCallback((side, indicator) =>
     update((d) => { d[side].rows.push(emptyRow(indicator)); }), [update]);
 
   const removeRow = useCallback((side, rowId) =>
     update((d) => {
-      // Never leave a section empty — the validator rejects an empty all/any.
+      // Never leave a section empty - the validator rejects an empty all/any.
       if (d[side].rows.length > 1) d[side].rows = d[side].rows.filter((r) => r.rowId !== rowId);
     }), [update]);
 
@@ -121,7 +133,7 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
     setDraft(documentToDraft(strategy.document));
     setEditingId(strategy.id);
     setStatus(null);
-    setTouched(true); // a loaded strategy is real content — check it
+    setTouched(true); // a loaded strategy is real content - check it
   }, []);
 
   const run = useCallback(async (action, successMessage) => {
@@ -176,6 +188,9 @@ export function useStrategyBuilder({ timeframe = '1m', onChanged } = {}) {
     setCombinator,
     setRowField,
     setOperand,
+    setParamField,
+    addParam,
+    removeParam,
     addRow,
     removeRow,
     load,

@@ -92,7 +92,7 @@ body {
   min-height: 0;
   display: grid;
   /* One row by default: whatever is in here fills the column. The second row
-     used to hold the PnL chart, which now lives on the Account page — leaving
+     used to hold the PnL chart, which now lives on the Account page - leaving
      it behind left an 11rem dead strip under the candles. */
   grid-template-rows: 1fr;
 }
@@ -354,7 +354,7 @@ body {
 .form__actions { display: flex; gap: 0.4rem; margin-top: 0.2rem; }
 .form__actions .btn { flex: 1; }
 
-/* Not `flex: 1` here — that stretched every button that happened to sit in a
+/* Not `flex: 1` here - that stretched every button that happened to sit in a
    flex row, including Run in the saved list. Only the actions row wants it. */
 .btn {
   background: var(--bg);
@@ -388,33 +388,24 @@ body {
 .ticket__facts dd {
   margin: 0; font-size: 0.85rem; color: var(--text); font-variant-numeric: tabular-nums;
 }
-/* Live holdings, above the chart ------------------------------------------ */
-.holdings {
-  display: flex; align-items: center; gap: 0.9rem; flex-wrap: wrap;
-  padding: 0.4rem 1.25rem; border-bottom: 1px solid var(--border);
-  background: var(--panel); font-size: 0.72rem; color: var(--muted);
-  font-variant-numeric: tabular-nums;
-}
-.holdings__label { font-style: italic; }
+/* Position side badge ------------------------------------------------------ */
 .holdings__side {
   font: 600 10px/1 ui-monospace, Menlo, monospace; letter-spacing: 0.08em;
   padding: 3px 6px; border-radius: 3px; border: 1px solid currentColor;
   align-self: flex-start;
 }
+/* Six columns in a 26rem sidebar: trim the padding so it does not scroll. */
+.ticket .table { font-size: 0.7rem; }
+.ticket .table th, .ticket .table td { padding: 0.3rem 0.35rem; }
+.ticket .table .btn--sm { padding: 0.18rem 0.45rem; font-size: 0.68rem; }
+
+.table .holdings__side { display: inline-block; }
 .holdings__side--long { color: var(--green); }
 .holdings__side--short { color: var(--red); }
-.holdings__size { color: var(--text); font-weight: 600; }
-.holdings__pnl--up { color: var(--green); }
-.holdings__pnl--down { color: var(--red); }
-.holdings__item--right { margin-left: auto; }
-
 .ticket__heading {
   margin: 0; font-size: 0.68rem; font-weight: 600; letter-spacing: 0.08em;
   text-transform: uppercase; color: var(--muted);
 }
-.ticket__flat { margin: 0; font-size: 0.8rem; color: var(--muted); }
-.ticket__up { color: var(--green); }
-.ticket__down { color: var(--red); }
 .ticket__field { display: flex; align-items: center; gap: 0.6rem; }
 .ticket__label {
   flex: 0 0 3.5rem; font: 11px ui-monospace, Menlo, monospace; color: var(--text-dim, #8b94a7);
@@ -475,7 +466,7 @@ body {
 
 /* Timeframe picker ---------------------------------------------------------
    Sits where the static interval label used to be. Buttons rather than a
-   <select> so the current timeframe is visible without opening anything —
+   <select> so the current timeframe is visible without opening anything -
    switching is frequent, and one tap beats two. */
 .timeframes {
   display: flex;
@@ -508,7 +499,7 @@ body {
   border-color: var(--accent, #f0b429);
 }
 
-/* A timeframe with no rows yet — normal for 1d on the first day of running.
+/* A timeframe with no rows yet - normal for 1d on the first day of running.
    Shown rather than hidden, so it does not appear out of nowhere later. */
 .timeframes__btn:disabled {
   opacity: 0.32;
@@ -531,6 +522,12 @@ body {
    because both fields carry their own 6.5rem label track. */
 .builder__meta { display: grid; gap: 8px; margin-bottom: 12px; }
 
+.params { border-top: 1px solid var(--border, #252b38); padding-top: 10px; margin-bottom: 12px; }
+.params__row {
+  display: grid; grid-template-columns: minmax(0, 1fr) 6rem 1.375rem;
+  gap: 6px; align-items: center; margin-bottom: 6px;
+}
+
 .rules { border-top: 1px solid var(--border, #252b38); padding-top: 10px; margin-bottom: 12px; }
 .rules__head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
 .rules__title { font-size: 12px; font-weight: 600; margin: 0; color: var(--text, #e6e9ef); }
@@ -543,7 +540,7 @@ body {
 
 /* Six controls never fit one 26rem-wide line; flex-wrap dropped the last select
    onto its own full-width row. Laid out as a fixed 3x3 grid instead: operand,
-   operator, operand — stacked, so the row reads top to bottom as a sentence. */
+   operator, operand - stacked, so the row reads top to bottom as a sentence. */
 .rule {
   margin-bottom: 8px; padding: 6px 6px 6px 8px;
   border-left: 2px solid var(--border, #252b38); border-radius: 0 3px 3px 0;
@@ -566,7 +563,7 @@ body {
 .rule__pick { flex: 1 1 auto; }
 .rule__num { flex: 1 1 7rem; }
 .rule__op { grid-column: 2; color: var(--text-dim, #8b94a7); }
-/* Only the copy inside a rule fills its track — .saved__row uses this class too
+/* Only the copy inside a rule fills its track - .saved__row uses this class too
    and a stretched button there swallows the strategy name. */
 .rule__line > .rule__remove { grid-column: 3; grid-row: 1 / 4; align-self: start; width: 100%; }
 .saved__row .btn--sm { flex: 0 0 auto; }

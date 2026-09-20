@@ -2,7 +2,7 @@
  * Persistence configuration for the Redux store.
  *
  * `PERSIST_VERSION` is the migration handle. Bump it whenever the shape of a
- * persisted slice changes incompatibly — redux-persist will then discard the
+ * persisted slice changes incompatibly - redux-persist will then discard the
  * stored state (or run a migration) instead of rehydrating a shape the current
  * reducers do not understand.
  */

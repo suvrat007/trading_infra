@@ -72,14 +72,14 @@ const deepen = async (symbol, interval, target) => {
     inserted += added;
     oldest = Number(klines[0][0]);
 
-    // Every row was already stored — walking further back would loop forever.
+    // Every row was already stored - walking further back would loop forever.
     if (added === 0) { exhausted = true; break; }
 
     await sleep(REQUEST_SPACING_MS);
   }
 
   // A page fetches up to 1,000, so the last one overshoots the target. Trim
-  // unconditionally — an earlier run may have left an overshoot, and waiting for
+  // unconditionally - an earlier run may have left an overshoot, and waiting for
   // the next live candle would be a whole day on 1d.
   await pruneSeries(symbol, interval);
 
@@ -108,7 +108,7 @@ export const backfillHistory = async ({
   intervals = ACTIVE_TIMEFRAMES,
 } = {}) => {
   if (running) {
-    console.log(`${LOG_HISTORY} already running — skipping this trigger`);
+    console.log(`${LOG_HISTORY} already running - skipping this trigger`);
     return { skipped: true, series: [] };
   }
 

@@ -11,7 +11,7 @@ import { fetchKlines } from '../backfill/klines.js';
  *
  * Comparison is on the raw STRINGS, not parsed numbers. Both sides originate as
  * exchange strings and are stored exactly, so "78000.10000000" must come back
- * identical — parsing first would mask a precision bug by making 78000.1 and
+ * identical - parsing first would mask a precision bug by making 78000.1 and
  * 78000.10000000 compare equal, which is precisely what we want to detect.
  */
 export const crossCheckAgainstSource = async ({ symbol, interval, rows }) => {
