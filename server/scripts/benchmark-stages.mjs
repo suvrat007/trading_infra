@@ -12,7 +12,7 @@
 import { pool } from '../src/db.js';
 import { SQL_INSERT_CANDLE, SQL_SELECT_RECENT_CANDLES } from '../src/constants/sql.js';
 import { INDICATOR_LOOKBACK } from '../src/constants/indicators.js';
-import { MAX_CANDLES_PER_SERIES } from '../src/constants/retention.js';
+import { retentionFor } from '../src/constants/timeframes.js';
 import { pruneSeries } from '../src/retention.js';
 import { toNumericCandles } from '../src/utils/indicators/convert.js';
 import { computeIndicators } from '../src/utils/indicators/registry.js';
@@ -118,7 +118,7 @@ console.log(`\nStage timing - ${N} iterations each (first ${WARMUP} discarded)\n
     const t1 = ns();
     if (i >= WARMUP) samples.push(Number(t1 - t0));
   }
-  record('3 PRUNE', samples, `cap ${MAX_CANDLES_PER_SERIES}, nothing to delete`);
+  record('3 PRUNE', samples, `cap ${retentionFor('1m')}, nothing to delete`);
 }
 
 // ---------------------------------------------------------------------------

@@ -7,8 +7,8 @@ import {
   REQUEST_SPACING_MS,
 } from './constants/backfill.js';
 import { LOG_HISTORY } from './constants/logging.js';
-import { SQL_CANDLE_BOUNDS, SQL_INSERT_CANDLE } from './constants/sql.js';
-import { fetchKlines, restKlineToRow } from './utils/backfill/klines.js';
+import { SQL_CANDLE_BOUNDS, SQL_INSERT_CANDLES } from './constants/sql.js';
+import { fetchKlines, restKlinesToColumns } from './utils/backfill/klines.js';
 import { pruneSeries } from './retention.js';
 
 /**
@@ -63,11 +63,10 @@ const deepen = async (symbol, interval, target) => {
       break;
     }
 
-    let added = 0;
-    for (const kline of klines) {
-      const result = await pool.query(SQL_INSERT_CANDLE, restKlineToRow(kline, symbol, interval));
-      if (result.rowCount > 0) added += 1;
-    }
+    const { rowCount: added } = await pool.query(
+      SQL_INSERT_CANDLES,
+      restKlinesToColumns(klines, symbol, interval)
+    );
 
     inserted += added;
     oldest = Number(klines[0][0]);

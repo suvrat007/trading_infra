@@ -1,6 +1,6 @@
 import { pool } from './db.js';
 import { LOG_RETENTION } from './constants/logging.js';
-import { MAX_CANDLES_PER_SERIES, RETENTION_ENABLED } from './constants/retention.js';
+import { RETENTION_ENABLED } from './constants/retention.js';
 import { SQL_DISTINCT_SERIES, SQL_PRUNE_CANDLES } from './constants/sql.js';
 import { retentionFor } from './constants/timeframes.js';
 
@@ -37,7 +37,7 @@ export const pruneSeries = async (symbol, interval, limit = null) => {
 
 /** Sweeps every series present. With prune-on-insert this exists for series
  *  orphaned by a SYMBOL change, which receive no further inserts to trim them. */
-export const pruneCandles = async ({ limit = MAX_CANDLES_PER_SERIES } = {}) => {
+export const pruneCandles = async () => {
   if (!RETENTION_ENABLED) return { skipped: true, series: [], deleted: 0 };
 
   const { rows: series } = await pool.query(SQL_DISTINCT_SERIES);
@@ -45,6 +45,8 @@ export const pruneCandles = async ({ limit = MAX_CANDLES_PER_SERIES } = {}) => {
   let deleted = 0;
 
   for (const { symbol, interval, held } of series) {
+    const limit = retentionFor(interval);
+
     if (held <= limit) {
       results.push({ symbol, interval, held, deleted: 0 });
       continue;
@@ -60,21 +62,21 @@ export const pruneCandles = async ({ limit = MAX_CANDLES_PER_SERIES } = {}) => {
     );
   }
 
-  return { series: results, deleted, limit };
+  return { series: results, deleted };
 };
 
 /** Read-only view of where each series sits against the cap. */
-export const inspectRetention = async ({ limit = MAX_CANDLES_PER_SERIES } = {}) => {
+export const inspectRetention = async () => {
   const { rows } = await pool.query(SQL_DISTINCT_SERIES);
 
   return {
     enabled: RETENTION_ENABLED,
-    limit,
     series: rows.map(({ symbol, interval, held }) => ({
       symbol,
       interval,
       held,
-      overCap: Math.max(held - limit, 0),
+      limit: retentionFor(interval),
+      overCap: Math.max(held - retentionFor(interval), 0),
     })),
   };
 };

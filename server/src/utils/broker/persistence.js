@@ -47,7 +47,10 @@ export const closePosition = async (lotId, trade) => {
 
   try {
     await client.query('BEGIN');
-    await client.query(SQL_DELETE_POSITION, [lotId]);
+
+    // No row means it was already closed; recording it again would double the PnL.
+    const { rowCount } = await client.query(SQL_DELETE_POSITION, [lotId]);
+    if (rowCount === 0) throw new Error(`Lot ${lotId} is not open in the database`);
 
     const { rows } = await client.query(SQL_INSERT_TRADE, [
       trade.symbol,
@@ -63,7 +66,8 @@ export const closePosition = async (lotId, trade) => {
     await client.query('COMMIT');
     return rows[0].id;
   } catch (err) {
-    await client.query('ROLLBACK');
+    // On a dead connection this throws too, and would hide the real error.
+    await client.query('ROLLBACK').catch(() => {});
     throw err;
   } finally {
     client.release();

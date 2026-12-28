@@ -16,7 +16,7 @@ import {
   LOG_ENGINE,
   LOG_ENGINE_OUT,
 } from './constants/engine.js';
-import { executeSignal } from './strategyRunner.js';
+import { submitSignal } from './strategyRunner.js';
 import { recordCppDecision } from './utils/engine/compare.js';
 import { buildEngineFrame, isActionable, nowMicros, parseEngineSignal } from './utils/engine/frame.js';
 
@@ -42,6 +42,7 @@ let child = null;
 let unsubscribe = null;
 let reading = null;
 let stopping = false;
+let accepts = () => true;
 
 const stats = {
   pushed: 0,
@@ -181,17 +182,12 @@ const onSignal = async (raw) => {
     return;
   }
 
-  try {
-    await executeSignal({
-      signal: signal.action,
-      symbol: signal.symbol,
-      price: signal.price,
-      openTime: signal.openTime,
-      strategyName: `${signal.strategyName} [C++]`,
-    });
-  } catch (err) {
-    console.error(`${LOG_ENGINE} execution failed for ${signal.openTime}:`, err.message);
-  }
+  submitSignal({
+    signal: signal.action,
+    symbol: signal.symbol,
+    openTime: signal.openTime,
+    strategyName: `${signal.strategyName} [C++]`,
+  });
 };
 
 /** Reads until the socket closes. Runs for the life of the process. */
@@ -208,6 +204,8 @@ const readLoop = async () => {
 };
 
 const onCandle = async (candle) => {
+  if (!accepts(candle)) return;
+
   try {
     stats.pushed += 1;
 
@@ -230,8 +228,10 @@ const onCandle = async (candle) => {
   }
 };
 
-export const startEngineBridge = async (source) => {
+/** @param {Function} [options.wants] which candles the engine should see */
+export const startEngineBridge = async (source, { wants = () => true } = {}) => {
   stopping = false;
+  accepts = wants;
 
   if (ENGINE_AUTOSTART) spawnEngine();
 

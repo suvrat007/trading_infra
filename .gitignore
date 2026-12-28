@@ -13,8 +13,7 @@ node_modules/
 dist/
 build/
 
-# Test suites - kept local
-server/tests/
+# Client tests - kept local
 client/src/**/*.test.js
 client/src/**/*.test.jsx
 

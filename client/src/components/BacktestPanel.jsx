@@ -2,26 +2,14 @@ import { memo, useState } from 'react';
 import { useBacktest } from '../hooks/useBacktest.js';
 import { BacktestChart } from './BacktestChart.jsx';
 import { BacktestTradeChart } from './BacktestTradeChart.jsx';
+import { Field } from './Field.jsx';
+import { Stat } from './Stat.jsx';
 
 const pct = (value) => `${value >= 0 ? '+' : ''}${value.toFixed(2)}%`;
 const money = (value) => Number(value).toLocaleString(undefined, {
   minimumFractionDigits: 2, maximumFractionDigits: 2,
 });
 const days = (ms) => (ms / 86_400_000 >= 1 ? `${(ms / 86_400_000).toFixed(1)}d` : `${(ms / 3_600_000).toFixed(1)}h`);
-
-const Stat = ({ label, value, tone }) => (
-  <div className="stat">
-    <span className="stat__label">{label}</span>
-    <span className={`stat__value${tone ? ` stat__value--${tone}` : ''}`}>{value}</span>
-  </div>
-);
-
-const Field = ({ label, wide, children }) => (
-  <label className={`bt__field${wide ? ' bt__field--wide' : ''}`}>
-    <span className="bt__label">{label}</span>
-    {children}
-  </label>
-);
 
 const Results = ({ result }) => {
   const m = result.metrics;
@@ -76,12 +64,17 @@ const Results = ({ result }) => {
  * Runs a saved strategy over stored history.
  * Strategies and timeframes come from the server; nothing here is hardcoded.
  */
-const BacktestPanelImpl = ({ strategies = [], timeframes = [] }) => {
+const BacktestPanelImpl = ({ strategies = [], timeframes = [], startingBalance }) => {
   const { result, error, running, run } = useBacktest();
 
   const [strategyId, setStrategyId] = useState('');
   const [interval, setInterval] = useState('');
-  const [balance, setBalance] = useState('100000');
+
+  // Defaults to the live account's starting cash, which arrives after mount.
+  // Hardcoding 100,000 while the account held 1,000,000 silently changed the
+  // result: whole-unit sizing meant the smaller balance ran out mid-run.
+  const [typedBalance, setTypedBalance] = useState(null);
+  const balance = typedBalance ?? (startingBalance ? String(Math.round(Number(startingBalance))) : '100000');
   const [feeBps, setFeeBps] = useState('10');
   const [slippageBps, setSlippageBps] = useState('5');
 
@@ -135,7 +128,7 @@ const BacktestPanelImpl = ({ strategies = [], timeframes = [] }) => {
 
         <Field label="balance">
           <input className="field__input" type="number" value={balance} disabled={running}
-            onChange={(e) => setBalance(e.target.value)} />
+            onChange={(e) => setTypedBalance(e.target.value)} />
         </Field>
 
         <Field label="fee bps">

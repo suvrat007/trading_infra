@@ -1,7 +1,16 @@
 import './env.js';
+import { DEFAULT_FEE_BPS, DEFAULT_SLIPPAGE_BPS } from './backtest.js';
 
 /** Virtual starting cash. A string, because it is money - see utils/broker/money.js. */
 export const STARTING_BALANCE = process.env.STARTING_BALANCE || '10000.00';
+
+/**
+ * Costs on every live paper fill, per side, in basis points. The backtest's own
+ * defaults, so the two are comparable; 0 turns them off.
+ */
+export const LIVE_FEE_BPS = Number(process.env.PAPER_FEE_BPS ?? DEFAULT_FEE_BPS);
+export const LIVE_SLIPPAGE_BPS = Number(process.env.PAPER_SLIPPAGE_BPS ?? DEFAULT_SLIPPAGE_BPS);
+export const LIVE_COST_BPS = LIVE_FEE_BPS + LIVE_SLIPPAGE_BPS;
 
 export const SIDE = {
   BUY: 'BUY',

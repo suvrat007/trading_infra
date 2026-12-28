@@ -1,4 +1,5 @@
 import { Router } from 'express';
+import { LIVE_COST_BPS } from '../constants/broker.js';
 import { HTTP_STATUS } from '../constants/http.js';
 import { getBroker, getStrategy } from '../strategyRunner.js';
 import { loadTrades } from '../utils/broker/persistence.js';
@@ -48,6 +49,7 @@ accountRouter.get('/balance', (req, res) => {
 
   res.status(HTTP_STATUS.OK).json({
     ...broker.getSummary(),
+    costBps: LIVE_COST_BPS,
     strategy: strategy ? strategy.describe() : null,
   });
 });

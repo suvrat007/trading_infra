@@ -1,6 +1,14 @@
 import { Router } from 'express';
 import { SYMBOL } from '../constants/binance.js';
-import { DEFAULT_FEE_BPS, DEFAULT_SLIPPAGE_BPS } from '../constants/backtest.js';
+import {
+  DEFAULT_FEE_BPS,
+  DEFAULT_SLIPPAGE_BPS,
+  WALK_FORWARD_MAX_CANDIDATES,
+  WALK_FORWARD_MIN_BARS,
+  WALK_FORWARD_OBJECTIVES,
+  WALK_FORWARD_TEST_BARS,
+  WALK_FORWARD_TRAIN_BARS,
+} from '../constants/backtest.js';
 import { STARTING_BALANCE } from '../constants/broker.js';
 import { ERROR_CODE, HTTP_STATUS } from '../constants/http.js';
 import { SQL_SELECT_STRATEGY } from '../constants/sql.js';
@@ -50,13 +58,8 @@ const resolveDocument = async (body) => {
   return rows[0].document;
 };
 
-/**
- * POST /api/backtest
- * { strategyId | document, symbol?, interval?, from?, to?, startingBalance?,
- *   feeBps?, slippageBps?, fillModel? }
- */
-backtestRouter.post('/backtest', asyncHandler(async (req, res) => {
-  const body = req.body ?? {};
+/** Everything a backtest and a walk-forward have in common. */
+const parseRun = async (body) => {
   const document = await resolveDocument(body);
 
   // Validated here as well as on save: an inline document has never been
@@ -74,7 +77,7 @@ backtestRouter.post('/backtest', asyncHandler(async (req, res) => {
   const fillModel = body.fillModel ?? DEFAULT_FILL_MODEL;
   if (!isKnownFillModel(fillModel)) throw bad(`fillModel must be one of: ${FILL_MODELS.join(', ')}`);
 
-  const params = {
+  return {
     document,
     symbol: String(body.symbol ?? SYMBOL).toUpperCase(),
     interval,
@@ -85,18 +88,83 @@ backtestRouter.post('/backtest', asyncHandler(async (req, res) => {
     slippageBps: parseBps(body.slippageBps, DEFAULT_SLIPPAGE_BPS, 'slippageBps'),
     fillModel,
   };
+};
 
+const parseBars = (raw, fallback, name) => {
+  const value = raw ?? fallback;
+  if (!Number.isInteger(value) || value < WALK_FORWARD_MIN_BARS) {
+    throw bad(`${name} must be a whole number of at least ${WALK_FORWARD_MIN_BARS}`);
+  }
+  return value;
+};
+
+/** { paramName: [values] }, naming only params the document declares. */
+const parseGrid = (raw, document) => {
+  if (raw === undefined || raw === null) return {};
+  if (typeof raw !== 'object' || Array.isArray(raw)) throw bad('grid must be an object of { param: [values] }');
+
+  let combinations = 1;
+
+  for (const [name, values] of Object.entries(raw)) {
+    if (!Object.hasOwn(document.params ?? {}, name)) throw bad(`Strategy has no param "${name}"`);
+    if (!Array.isArray(values) || values.length === 0 || !values.every(Number.isFinite)) {
+      throw bad(`grid.${name} must be a non-empty list of numbers`);
+    }
+    combinations *= values.length;
+  }
+
+  if (combinations > WALK_FORWARD_MAX_CANDIDATES) {
+    throw bad(`${combinations} combinations is over the ${WALK_FORWARD_MAX_CANDIDATES} limit`);
+  }
+
+  return raw;
+};
+
+/** RangeError and TypeError come from bad input (no data, too few bars): a 400. */
+const runInWorker = async (params) => {
   try {
-    const payload = await spawnBacktest(params);
-    const id = saveRun(payload);
-
-    res.status(HTTP_STATUS.OK).json({ id, ...payload });
+    return await spawnBacktest(params);
   } catch (err) {
-    // RangeError from the loader is the caller asking for data that is not
-    // there - a 400, not a server fault.
     if (err.kind === 'RangeError' || err.kind === 'TypeError') throw bad(err.message);
     throw err;
   }
+};
+
+/**
+ * POST /api/backtest
+ * { strategyId | document, symbol?, interval?, from?, to?, startingBalance?,
+ *   feeBps?, slippageBps?, fillModel? }
+ */
+backtestRouter.post('/backtest', asyncHandler(async (req, res) => {
+  const payload = await runInWorker(await parseRun(req.body ?? {}));
+  const id = saveRun(payload);
+
+  res.status(HTTP_STATUS.OK).json({ id, ...payload });
+}));
+
+/**
+ * POST /api/backtest/walk-forward
+ * The backtest body, plus { grid?, trainBars?, testBars?, objective? }.
+ */
+backtestRouter.post('/backtest/walk-forward', asyncHandler(async (req, res) => {
+  const body = req.body ?? {};
+  const run = await parseRun(body);
+
+  const objective = body.objective ?? WALK_FORWARD_OBJECTIVES[0];
+  if (!WALK_FORWARD_OBJECTIVES.includes(objective)) {
+    throw bad(`objective must be one of: ${WALK_FORWARD_OBJECTIVES.join(', ')}`);
+  }
+
+  const payload = await runInWorker({
+    ...run,
+    mode: 'walk-forward',
+    grid: parseGrid(body.grid, run.document),
+    trainBars: parseBars(body.trainBars, WALK_FORWARD_TRAIN_BARS, 'trainBars'),
+    testBars: parseBars(body.testBars, WALK_FORWARD_TEST_BARS, 'testBars'),
+    objective,
+  });
+
+  res.status(HTTP_STATUS.OK).json(payload);
 }));
 
 /** GET /api/backtest - the runs still in memory, newest first. */

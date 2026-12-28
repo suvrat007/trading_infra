@@ -71,18 +71,26 @@ export const partitionFor = (id) => {
 };
 
 /**
- * Bars kept per timeframe - the SAME target everywhere, so switching timeframe
- * always shows a full window. 5,000 x 5 series x ~265 bytes is under 7 MB.
- *
- * 1d is the practical exception: 5,000 daily bars is 13.7 years and BTCUSDT
- * only lists from Aug 2017, so it settles at whatever the exchange has.
- * history.js detects that and stops asking.
+ * Bars kept per timeframe. Sized for backtests, not the chart: ~160,000 rows
+ * in total, roughly 45 MB. 1d settles at whatever the exchange has listed.
  */
-export const TARGET_CANDLES = Number(process.env.TARGET_CANDLES || 5_000);
+const DEFAULT_RETENTION = Object.freeze({
+  '1m': 50_000,  // ~35 days
+  '5m': 50_000,  // ~6 months
+  '15m': 35_000, // ~1 year
+  '1h': 20_000,  // ~2.3 years
+  '1d': 5_000,   // the full listing
+});
+
+/** TARGET_CANDLES overrides every timeframe at once. */
+const override = Number(process.env.TARGET_CANDLES || 0);
 
 export const RETENTION_BY_TIMEFRAME = Object.freeze(
-  Object.fromEntries(TIMEFRAME_IDS.map((id) => [id, TARGET_CANDLES]))
+  Object.fromEntries(TIMEFRAME_IDS.map((id) => [id, override || DEFAULT_RETENTION[id]]))
 );
+
+/** For a series whose interval is no longer configured. */
+const FALLBACK_RETENTION = 5_000;
 
 /**
  * Every timeframe must retain at least this many bars, or the parts of the
@@ -90,4 +98,4 @@ export const RETENTION_BY_TIMEFRAME = Object.freeze(
  * layer allows up to MAX_CANDLE_LIMIT, and a cold start backfills
  * COLD_START_CANDLES. Enforced at boot in constants/retention.js.
  */
-export const retentionFor = (id) => RETENTION_BY_TIMEFRAME[id] ?? TARGET_CANDLES;
+export const retentionFor = (id) => RETENTION_BY_TIMEFRAME[id] ?? FALLBACK_RETENTION;

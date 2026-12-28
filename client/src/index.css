@@ -654,6 +654,10 @@ body {
 .pagenav__tab:focus-visible { outline: 2px solid var(--accent, #f0b429); outline-offset: -2px; }
 
 .page { padding: 0; }
+/* Backtest stacks two panels, so the page scrolls rather than each panel. */
+.page--wide { flex: 1; min-height: 0; overflow-y: auto; }
+.page--wide .panel--backtest { overflow-y: visible; border-bottom: 1px solid var(--border); }
+.tablewrap--folds { max-height: 24rem; overflow-y: auto; }
 .page__empty {
   font-size: 13px; color: var(--text-dim, #8b94a7);
   padding: 10px 12px; margin: 0 0 10px;

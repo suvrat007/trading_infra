@@ -133,13 +133,21 @@ export const runBacktest = ({
   const warnings = [];
   const unaffordable = rejections.filter((r) => r.reason === 'INSUFFICIENT_FUNDS').length;
 
+  // Two very different situations, and the old single message described only
+  // the first: an account that could never buy anything, and one that traded
+  // and then shrank below the price of a unit. Saying "to trade at all" after
+  // 95 filled trades is simply wrong.
   if (unaffordable > 0) {
     const price = Number(candles.at(-1).close);
-    warnings.push(
-      `${unaffordable} signal(s) rejected for insufficient funds - one ${symbol} ` +
-      `costs about ${price.toFixed(2)} and this broker buys whole units only. ` +
-      `Raise startingBalance above that to trade at all.`
-    );
+    const traded = broker.getTrades().length;
+
+    warnings.push(traded === 0
+      ? `No trade was possible: one ${symbol} costs about ${price.toFixed(2)}, the account ` +
+        `started with ${Number(startingBalance).toFixed(2)}, and this broker buys whole units ` +
+        `only. Raise startingBalance above the price to trade at all.`
+      : `${unaffordable} later signal(s) were skipped: the account had fallen below the price ` +
+        `of one whole ${symbol} (about ${price.toFixed(2)}). The ${traded} trade(s) below are ` +
+        `real, but the strategy asked for more than the balance could take.`);
   }
 
   if (broker.getTrades().length === 0 && unaffordable === 0) {

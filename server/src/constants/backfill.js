@@ -15,13 +15,11 @@ export const MAX_KLINES_PER_REQUEST = 1_000;
 /**
  * Ceilings for a single backfill run.
  *
- * A cold database against a year of 1m candles is ~525,000 bars - several
- * hundred requests. Bounding the run keeps a first startup from looking like an
- * attack on Binance and from blocking the live feed behind a long import; what
- * is left is simply picked up by the next run.
+ * One run covers the deepest series (50,000 bars, 50 requests, ~30s), so a long
+ * outage heals in a single pass. Anything beyond that waits for the next run.
  */
-export const MAX_CANDLES_PER_RUN = 5_000;
-export const MAX_REQUESTS_PER_RUN = 10;
+export const MAX_CANDLES_PER_RUN = 50_000;
+export const MAX_REQUESTS_PER_RUN = 60;
 
 /**
  * Spacing between REST calls. Binance bills by request weight over a rolling
@@ -61,7 +59,7 @@ export const GAP_BACKFILL_DEBOUNCE_MS = 5_000;
 
 /**
  * Pages of 1,000 the history walk may fetch per series per run.
- * Six covers a cold start to 5,000 with room to spare; the cap exists so a
- * misconfigured target cannot hammer the REST API indefinitely.
+ * 60 covers a cold start to 50,000; the cap exists so a misconfigured target
+ * cannot hammer the REST API indefinitely.
  */
-export const HISTORY_MAX_REQUESTS = Number(process.env.HISTORY_MAX_REQUESTS || 8);
+export const HISTORY_MAX_REQUESTS = Number(process.env.HISTORY_MAX_REQUESTS || 60);

@@ -1,6 +1,12 @@
 import { runBacktest } from './run.js';
 import { summarise } from './metrics.js';
 import { RuleStrategy } from '../strategies/RuleStrategy.js';
+import {
+  BACKTEST_WARMUP_BARS,
+  WALK_FORWARD_MAX_BAR_RUNS,
+  WALK_FORWARD_TEST_BARS,
+  WALK_FORWARD_TRAIN_BARS,
+} from '../constants/backtest.js';
 
 /**
  * Walk-forward validation.
@@ -28,19 +34,24 @@ export const expandGrid = (grid) => {
   );
 };
 
-/** A slice of a loaded range that still looks like one to runBacktest. */
+/**
+ * A slice of a loaded range that still looks like one to runBacktest.
+ *
+ * Carries a fixed warmup, not everything back to bar 0 - replaying the whole
+ * past for each fold made the cost quadratic in the range.
+ */
 const sliceData = (data, fromIndex, toIndex) => {
-  const candles = data.candles.slice(0, toIndex);
+  const offset = Math.max(0, fromIndex - BACKTEST_WARMUP_BARS);
+  const candles = data.candles.slice(offset, toIndex);
 
   return {
     ...data,
     candles,
-    startIndex: fromIndex,
+    startIndex: fromIndex - offset,
     from: Number(data.candles[fromIndex].open_time),
     to: Number(candles.at(-1).open_time),
-    // Series are indexed against the FULL candle array, and the slice keeps
-    // index 0 aligned, so indicatorAt works unchanged.
-    indicatorAt: data.indicatorAt,
+    // Series are indexed against the FULL candle array.
+    indicatorAt: (index) => data.indicatorAt(index + offset),
   };
 };
 
@@ -62,8 +73,8 @@ export const walkForward = ({
   data,
   document,
   grid = {},
-  trainBars = 250,
-  testBars = 100,
+  trainBars = WALK_FORWARD_TRAIN_BARS,
+  testBars = WALK_FORWARD_TEST_BARS,
   objective = 'sharpe',
   startingBalance,
   feeBps,
@@ -72,6 +83,24 @@ export const walkForward = ({
 }) => {
   const candidates = expandGrid(grid);
   const total = data.candles.length;
+
+  const available = total - data.startIndex;
+  const foldCount = Math.floor((available - trainBars) / testBars);
+
+  if (foldCount < 1) {
+    throw new RangeError(
+      `${available} candles available, but one fold needs ${trainBars + testBars} ` +
+      `(${trainBars} train + ${testBars} test). Use smaller windows or a shorter timeframe.`
+    );
+  }
+
+  const barsPerFold = candidates.length * (trainBars + BACKTEST_WARMUP_BARS) + testBars + BACKTEST_WARMUP_BARS;
+  if (foldCount * barsPerFold > WALK_FORWARD_MAX_BAR_RUNS) {
+    throw new RangeError(
+      `Too much work: ${foldCount} folds x ${candidates.length} combinations. ` +
+      'Try fewer values, a larger test window, or a longer timeframe.'
+    );
+  }
 
   const runOn = (slice, params) => {
     const strategy = new RuleStrategy({ ...document, params: { ...document.params, ...params } });
@@ -143,9 +172,10 @@ export const walkForward = ({
       /**
        * How much of the in-sample result survived contact with unseen data.
        * Near 1 means the edge is real; near 0 or negative means the optimiser
-       * was fitting noise.
+       * was fitting noise. Null when nothing was made in-sample: a loss divided
+       * by a loss is positive and would read as success.
        */
-      efficiency: inSampleReturn === 0 ? 0 : outOfSampleReturn / inSampleReturn,
+      efficiency: inSampleReturn > 0 ? outOfSampleReturn / inSampleReturn : null,
 
       outOfSampleWinRate: folds.length === 0
         ? 0

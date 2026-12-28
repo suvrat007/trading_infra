@@ -1,3 +1,4 @@
+import { LIVE_COST_BPS } from '../../constants/broker.js';
 import { WS_MESSAGE_TYPE } from '../../constants/websocket.js';
 
 /**
@@ -38,6 +39,7 @@ export const buildAccountMessage = (broker) => ({
   data: {
     ...broker.getSummary(),
     positions: broker.getPositions(),
+    costBps: LIVE_COST_BPS,
   },
 });
 

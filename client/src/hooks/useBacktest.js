@@ -1,8 +1,8 @@
 import { useCallback, useRef, useState } from 'react';
-import { runBacktest } from '../utils/api/backtest.js';
+import { runBacktest, runWalkForward } from '../utils/api/backtest.js';
 
-/** One backtest at a time: state, errors, and the last result. */
-export function useBacktest() {
+/** One run at a time: state, errors, and the last result. `send` makes the call. */
+const useRun = (send) => {
   const [result, setResult] = useState(null);
   const [error, setError] = useState(null);
   const [running, setRunning] = useState(false);
@@ -20,7 +20,7 @@ export function useBacktest() {
     setError(null);
 
     try {
-      const payload = await runBacktest(params, controller.signal);
+      const payload = await send(params, controller.signal);
       setResult(payload);
       return payload;
     } catch (err) {
@@ -29,9 +29,12 @@ export function useBacktest() {
     } finally {
       if (!controller.signal.aborted) setRunning(false);
     }
-  }, []);
+  }, [send]);
 
   const clear = useCallback(() => { setResult(null); setError(null); }, []);
 
   return { result, error, running, run, clear };
-}
+};
+
+export const useBacktest = () => useRun(runBacktest);
+export const useWalkForward = () => useRun(runWalkForward);

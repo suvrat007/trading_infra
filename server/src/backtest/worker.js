@@ -4,10 +4,11 @@ import { createStrategy } from '../utils/strategies/factory.js';
 import { loadBacktestData } from './loader.js';
 import { runBacktest } from './run.js';
 import { buyAndHold, summarise } from './metrics.js';
+import { walkForward } from './walkForward.js';
 import { EQUITY_POINTS_MAX } from '../constants/backtest.js';
 
 /**
- * Runs one backtest off the main thread.
+ * Runs one backtest, or one walk-forward (`mode`), off the main thread.
  *
  * Loading 200,000 candles and computing 29 indicator series takes seconds of
  * straight CPU. On the main thread that stalls candle ingestion, the WebSocket
@@ -28,7 +29,17 @@ const downsample = (points, max = EQUITY_POINTS_MAX) => {
   return out;
 };
 
-const main = async () => {
+const runWalkForward = async () => {
+  const { document, symbol, interval, from, to, ...options } = workerData;
+  const data = await loadBacktestData({ symbol, interval, from, to });
+
+  const startedAt = Date.now();
+  const result = walkForward({ ...options, data, document });
+
+  return { symbol, interval, from: data.from, to: data.to, elapsedMs: Date.now() - startedAt, ...result };
+};
+
+const runSingle = async () => {
   const { document, symbol, interval, from, to, startingBalance, feeBps, slippageBps, fillModel } = workerData;
 
   const data = await loadBacktestData({
@@ -90,6 +101,8 @@ const main = async () => {
     candles: priceCandles,
   };
 };
+
+const main = workerData.mode === 'walk-forward' ? runWalkForward : runSingle;
 
 main()
   .then((payload) => parentPort.postMessage({ ok: true, payload }))

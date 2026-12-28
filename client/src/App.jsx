@@ -187,7 +187,11 @@ const App = () => {
 
       <div className="view" hidden={page !== 'backtest'}>
         <ErrorBoundary label="The backtest view failed to render">
-          <BacktestPage strategies={saved.strategies} timeframes={timeframes} />
+          <BacktestPage
+            strategies={saved.strategies}
+            timeframes={timeframes}
+            startingBalance={account?.startingBalance}
+          />
         </ErrorBoundary>
       </div>
 

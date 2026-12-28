@@ -9,7 +9,7 @@ import { seedExampleStrategies } from './utils/strategies/seed.js';
 import { startContinuityWatch, stopContinuityWatch } from './continuity.js';
 import { candles, startIngest, stopIngest } from './ingest.js';
 import { startIndicatorEngine, stopIndicatorEngine } from './indicatorEngine.js';
-import { getBroker, startStrategyRunner, stopStrategyRunner } from './strategyRunner.js';
+import { engineWantsCandle, getBroker, startStrategyRunner, stopStrategyRunner } from './strategyRunner.js';
 import { buildAccountMessage } from './utils/broadcast/message.js';
 import { startBroadcast, stopBroadcast } from './broadcast.js';
 import { startEngineBridge, stopEngineBridge } from './engineBridge.js';
@@ -61,7 +61,7 @@ startBroadcast(enrichedCandles, {
 // because in cpp mode its signals execute through the runner's broker.
 if (ENGINE_ENABLED) {
   try {
-    await startEngineBridge(enrichedCandles);
+    await startEngineBridge(enrichedCandles, { wants: engineWantsCandle });
   } catch (err) {
     // A missing or broken engine binary must not stop the server. The
     // JavaScript strategy is still subscribed and, outside cpp mode, still

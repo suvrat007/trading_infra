@@ -68,39 +68,63 @@ export class PaperBroker {
    * else NO_POSITION. Manual path: BUY opens a long lot, SELL opens a short
    * lot, always. Manual closes go through closeLot(), which names the one.
    */
-  executeOrder(signal, price, symbol, { quantity = null, manual = false } = {}) {
+  executeOrder(signal, price, symbol, options = {}) {
     const { rejection, priceScaled } = validateOrder(signal, price, symbol);
     if (rejection) return rejection;
 
     this.marks.set(symbol, priceScaled);
+    return this.#settle(this.planOrder(signal, price, symbol, options));
+  }
 
-    if (manual) {
-      return this.#open(symbol, priceScaled, quantity, signal);
-    }
+  /**
+   * What an order WOULD do, without doing it: `{ result, commit }`.
+   *
+   * Live trading saves `result` first and calls `commit` only once that worked,
+   * so a failed write leaves the book as it was. A plan is only good until the
+   * next commit - callers must run them one at a time.
+   */
+  planOrder(signal, price, symbol, { quantity = null, manual = false } = {}) {
+    const { rejection, priceScaled } = validateOrder(signal, price, symbol);
+    if (rejection) return this.#refused(rejection);
+
+    if (manual) return this.#planOpen(symbol, priceScaled, quantity, signal);
 
     const [lot] = this.lotsFor(symbol);
 
     if (signal === SIDE.SELL) {
       return lot
-        ? this.#close(lot, priceScaled)
-        : reject(REJECT_REASON.NO_POSITION, `No open position in ${symbol}`);
+        ? this.#planClose(lot, priceScaled)
+        : this.#refused(reject(REJECT_REASON.NO_POSITION, `No open position in ${symbol}`));
     }
 
     return lot
-      ? reject(REJECT_REASON.ALREADY_LONG, `Already long ${lot.quantity} ${symbol}`)
-      : this.#open(symbol, priceScaled, quantity, SIDE.BUY);
+      ? this.#refused(reject(REJECT_REASON.ALREADY_LONG, `Already long ${lot.quantity} ${symbol}`))
+      : this.#planOpen(symbol, priceScaled, quantity, SIDE.BUY);
   }
 
   /** Close one named lot at `price`. The only way a manual position is closed. */
   closeLot(lotId, price) {
+    const plan = this.planCloseLot(lotId, price);
+    if (plan.result.accepted) this.mark(plan.result.symbol, price);
+    return this.#settle(plan);
+  }
+
+  /** closeLot(), planned but not applied. See planOrder(). */
+  planCloseLot(lotId, price) {
     const lot = this.positions.get(lotId);
-    if (!lot) return reject(REJECT_REASON.NO_POSITION, `No open lot ${lotId}`);
+    if (!lot) return this.#refused(reject(REJECT_REASON.NO_POSITION, `No open lot ${lotId}`));
 
     const { rejection, priceScaled } = validateOrder(SIDE.SELL, price, lot.symbol);
-    if (rejection) return rejection;
+    return rejection ? this.#refused(rejection) : this.#planClose(lot, priceScaled);
+  }
 
-    this.marks.set(lot.symbol, priceScaled);
-    return this.#close(lot, priceScaled);
+  #refused(result) {
+    return { result, commit: () => {} };
+  }
+
+  #settle({ result, commit }) {
+    commit();
+    return result;
   }
 
   /**
@@ -110,37 +134,40 @@ export class PaperBroker {
    * margin, and it is what keeps `cash = starting - costBasis + realizedPnl`
    * true in both directions, so restore() and the books need no notion of side.
    */
-  #open(symbol, priceScaled, requested, side) {
+  #planOpen(symbol, priceScaled, requested, side) {
     // BigInt division floors - that is the whole-units rule, for free.
     const affordable = affordableUnits(this.cash, priceScaled);
     const quantity = requested === null ? affordable : requested;
 
     if (quantity < MIN_QUANTITY) {
-      return reject(REJECT_REASON.INSUFFICIENT_FUNDS,
-        `${formatMoney(this.cash)} cannot cover ${MIN_QUANTITY} ${symbol} at ${formatMoney(priceScaled)}`);
+      return this.#refused(reject(REJECT_REASON.INSUFFICIENT_FUNDS,
+        `${formatMoney(this.cash)} cannot cover ${MIN_QUANTITY} ${symbol} at ${formatMoney(priceScaled)}`));
     }
 
     // Asked for more than the cash covers. Say what it does cover rather than
     // quietly filling a smaller order than the one that was placed.
     if (quantity > affordable) {
-      return reject(REJECT_REASON.INSUFFICIENT_FUNDS,
-        `${formatMoney(this.cash)} covers at most ${affordable} ${symbol} at ${formatMoney(priceScaled)}`);
+      return this.#refused(reject(REJECT_REASON.INSUFFICIENT_FUNDS,
+        `${formatMoney(this.cash)} covers at most ${affordable} ${symbol} at ${formatMoney(priceScaled)}`));
     }
 
     const cost = notional(priceScaled, quantity);
     if (cost > this.cash) {
-      return reject(REJECT_REASON.INSUFFICIENT_FUNDS, 'Cost exceeds available cash');
+      return this.#refused(reject(REJECT_REASON.INSUFFICIENT_FUNDS, 'Cost exceeds available cash'));
     }
 
-    this.cash -= cost;
-
     const position = {
-      id: this.nextLotId++,
+      id: this.nextLotId,
       symbol, side, quantity, entryPrice: priceScaled, openedAt: this.clock(),
     };
-    this.positions.set(position.id, position);
 
-    return {
+    const commit = () => {
+      this.cash -= cost;
+      this.nextLotId = position.id + 1;
+      this.positions.set(position.id, position);
+    };
+
+    const result = {
       accepted: true,
       side,
       action: side === SIDE.BUY ? 'OPEN_LONG' : 'OPEN_SHORT',
@@ -148,9 +175,11 @@ export class PaperBroker {
       quantity,
       price: formatMoney(priceScaled),
       cost: formatMoney(cost),
-      balance: formatMoney(this.cash),
+      balance: formatMoney(this.cash - cost),
       position: this.#describe(position),
     };
+
+    return { result, commit };
   }
 
   /**
@@ -160,7 +189,7 @@ export class PaperBroker {
    * that is the sale proceeds; for a short it is the collateral plus what the
    * price fell by. One expression, so the two cannot drift apart.
    */
-  #close(position, priceScaled) {
+  #planClose(position, priceScaled) {
     const symbol = position.symbol;
     const quantity = BigInt(position.quantity);
     const long = position.side === SIDE.BUY;
@@ -171,11 +200,8 @@ export class PaperBroker {
 
     const returned = notional(position.entryPrice, position.quantity) + pnl;
 
-    this.cash += returned;
-    this.positions.delete(position.id);
-
     const trade = {
-      id: this.nextTradeId++,
+      id: this.nextTradeId,
       lotId: position.id,
       symbol,
       side: position.side, // direction of the position that closed
@@ -186,9 +212,15 @@ export class PaperBroker {
       openedAt: position.openedAt,
       closedAt: this.clock(),
     };
-    this.trades.push(trade);
 
-    return {
+    const commit = () => {
+      this.cash += returned;
+      this.nextTradeId = trade.id + 1;
+      this.positions.delete(position.id);
+      this.trades.push(trade);
+    };
+
+    const result = {
       accepted: true,
       side: long ? SIDE.SELL : SIDE.BUY, // the action taken, not the position
       action: long ? 'CLOSE_LONG' : 'COVER_SHORT',
@@ -196,9 +228,11 @@ export class PaperBroker {
       quantity: position.quantity,
       price: formatMoney(priceScaled),
       proceeds: formatMoney(returned),
-      balance: formatMoney(this.cash),
+      balance: formatMoney(this.cash + returned),
       trade: describeTrade(trade),
     };
+
+    return { result, commit };
   }
 
   #describe(position) {
@@ -218,7 +252,7 @@ export class PaperBroker {
         continue;
       }
 
-      results.push(this.#close(lot, mark));
+      results.push(this.#settle(this.#planClose(lot, mark)));
     }
 
     return results;

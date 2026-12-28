@@ -36,6 +36,28 @@ export const groupIntoRanges = (openTimes, intervalMs) => {
   return ranges;
 };
 
+/** Oldest bar worth fetching: anything before it would be pruned straight away. */
+export const retentionHorizon = (newestClosed, intervalMs, cap) =>
+  newestClosed - (cap - 1) * intervalMs;
+
+/**
+ * Bars between the newest one stored and the last closed one, ascending.
+ *
+ * Keeps the NEWEST `limit`. Keeping the oldest meant that after months offline
+ * a run filled the far end and left a hole right behind the live candles.
+ */
+export const trailingGap = ({ newest, newestClosed, intervalMs, horizon, limit }) => {
+  const from = Math.max(
+    newest + intervalMs,
+    horizon,
+    newestClosed - (limit - 1) * intervalMs
+  );
+
+  const missing = [];
+  for (let t = from; t <= newestClosed; t += intervalMs) missing.push(t);
+  return missing;
+};
+
 /**
  * Split any range longer than Binance will serve in one call.
  *
@@ -58,12 +80,14 @@ export const chunkRange = (range, intervalMs, limit = MAX_KLINES_PER_REQUEST) =>
 /**
  * Missing timestamps -> request-sized chunks, capped for one run.
  *
- * Oldest first, so repeated runs make forward progress through a large hole
- * rather than re-fetching the same recent slice each time.
+ * Newest first: the chart and indicators read the recent end, so that has to be
+ * whole before anything older. Filled chunks are no longer missing, so repeated
+ * runs still work their way back.
  */
 export const planRequests = (openTimes, intervalMs, { maxCandles, maxRequests }) => {
   const chunks = groupIntoRanges(openTimes, intervalMs)
-    .flatMap((range) => chunkRange(range, intervalMs));
+    .flatMap((range) => chunkRange(range, intervalMs))
+    .reverse();
 
   const planned = [];
   let candles = 0;

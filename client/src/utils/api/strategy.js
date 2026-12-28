@@ -1,28 +1,6 @@
-import { API_BASE_URL, FETCH_TIMEOUT_MS } from '../../constants/api.js';
+import { request } from './request.js';
 
-const request = async (path, options = {}) => {
-  const response = await fetch(new URL(path, API_BASE_URL), {
-    signal: AbortSignal.timeout(FETCH_TIMEOUT_MS),
-    ...options,
-  });
-
-  const body = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    // The API's own message names what is wrong and lists what is valid -
-    // far more useful than a generic status text.
-    throw new Error(body?.error?.message || `Request failed with ${response.status}`);
-  }
-
-  return body;
-};
-
-const post = (path, payload) =>
-  request(path, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(payload ?? {}),
-  });
+const post = (path, body = {}) => request(path, { method: 'POST', body });
 
 export const fetchStrategyStatus = () => request('/api/strategy/status');
 export const startStrategyRequest = (name, params) => post('/api/strategy/start', { name, params });

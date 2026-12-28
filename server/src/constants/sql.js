@@ -7,6 +7,14 @@ export const SQL_INSERT_CANDLE = `
   RETURNING id, created_at
 `;
 
+/** One page of klines in one statement. Columns arrive as parallel arrays. */
+export const SQL_INSERT_CANDLES = `
+  INSERT INTO candles (symbol, "interval", open_time, open, high, low, close, volume)
+  SELECT $1, $2, t.*
+  FROM unnest($3::bigint[], $4::numeric[], $5::numeric[], $6::numeric[], $7::numeric[], $8::numeric[]) AS t
+  ON CONFLICT (symbol, "interval", open_time) DO NOTHING
+`;
+
 // The chart wants the newest N candles, drawn oldest -> newest.
 // Inner query: ORDER BY open_time DESC + LIMIT walks the index backwards and
 // stops after N rows - it never reads or sorts the rest of the table.
@@ -47,9 +55,10 @@ export const SQL_CANDLE_BOUNDS = `
  */
 export const SQL_FIND_INTERIOR_GAPS = `
   WITH bounds AS (
-    SELECT min(open_time) AS oldest, max(open_time) AS newest
+    SELECT greatest(min(open_time), $5::bigint) AS oldest, max(open_time) AS newest
     FROM candles
     WHERE symbol = $1 AND "interval" = $2
+    HAVING count(*) > 0
   ),
   expected AS (
     SELECT generate_series(bounds.oldest, bounds.newest, $3::bigint) AS open_time
@@ -63,7 +72,7 @@ export const SQL_FIND_INTERIOR_GAPS = `
    AND c.symbol = $1
    AND c."interval" = $2
   WHERE c.id IS NULL
-  ORDER BY expected.open_time
+  ORDER BY expected.open_time DESC
   LIMIT $4
 `;
 

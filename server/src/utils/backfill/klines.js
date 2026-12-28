@@ -27,6 +27,13 @@ export const restKlineToRow = (kline, symbol, interval) => [
   kline[5],
 ];
 
+/** A page of klines -> parameters for SQL_INSERT_CANDLES. */
+export const restKlinesToColumns = (klines, symbol, interval) => [
+  symbol,
+  interval,
+  ...[0, 1, 2, 3, 4, 5].map((column) => klines.map((kline) => kline[column])),
+];
+
 export const buildKlinesUrl = ({ symbol, interval, startTime, endTime, limit }) => {
   const url = new URL(KLINES_ENDPOINT, BINANCE_REST_BASE);
 

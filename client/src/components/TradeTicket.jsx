@@ -8,9 +8,9 @@ const money = (value) =>
     : Number(value).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /** Whole units only, and a short reserves the same cash a long does. */
-const affordable = (cash, price) => {
+const affordable = (cash, price, costBps) => {
   const c = Number(cash);
-  const p = Number(price);
+  const p = Number(price) * (1 + costBps / 10_000);
   return Number.isFinite(c) && Number.isFinite(p) && p > 0 ? Math.floor(c / p) : 0;
 };
 
@@ -22,7 +22,7 @@ const Fact = ({ label, value }) => (
 );
 
 /**
- * Hand-placed orders, filled instantly at the last streamed price.
+ * Hand-placed orders, filled instantly at the last streamed price plus costs.
  *
  * Each press OPENS a new lot - several trades may run at once, long and short
  * together. Closing is per-lot, from the table above, because with more than
@@ -34,7 +34,8 @@ const TradeTicketImpl = ({ account, lastPrice, symbol }) => {
 
   const cash = account?.balance;
   const lots = account?.positions?.filter((p) => p.symbol === symbol) ?? [];
-  const max = affordable(cash, lastPrice);
+  const costBps = account?.costBps ?? 0;
+  const max = affordable(cash, lastPrice, costBps);
 
   const units = quantity.trim() === '' ? null : Number(quantity);
   const sized = units === null || (Number.isInteger(units) && units >= 1 && units <= max);
@@ -61,6 +62,7 @@ const TradeTicketImpl = ({ account, lastPrice, symbol }) => {
         <Fact label="last price" value={money(lastPrice)} />
         <Fact label="covers at most" value={max} />
         <Fact label="equity" value={money(account?.equity)} />
+        <Fact label="cost per side" value={`${(costBps / 100).toFixed(2)}%`} />
       </dl>
 
       <label className="ticket__field">

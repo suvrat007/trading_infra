@@ -1,6 +1,6 @@
 import { pool } from './db.js';
 import { INTERVAL, SYMBOL } from './constants/binance.js';
-import { ACTIVE_TIMEFRAMES } from './constants/timeframes.js';
+import { ACTIVE_TIMEFRAMES, retentionFor } from './constants/timeframes.js';
 import {
   COLD_START_CANDLES,
   GAP_SCAN_LIMIT,
@@ -9,14 +9,15 @@ import {
   REQUEST_SPACING_MS,
 } from './constants/backfill.js';
 import { LOG_BACKFILL } from './constants/logging.js';
+import { RETENTION_ENABLED } from './constants/retention.js';
 import {
   SQL_CANDLE_BOUNDS,
   SQL_FIND_INTERIOR_GAPS,
-  SQL_INSERT_CANDLE,
+  SQL_INSERT_CANDLES,
 } from './constants/sql.js';
 import { pruneSeries } from './retention.js';
-import { fetchKlines, restKlineToRow } from './utils/backfill/klines.js';
-import { planRequests } from './utils/backfill/ranges.js';
+import { fetchKlines, restKlinesToColumns } from './utils/backfill/klines.js';
+import { planRequests, retentionHorizon, trailingGap } from './utils/backfill/ranges.js';
 import {
   countCandlesBetween,
   intervalToMs,
@@ -36,9 +37,11 @@ import {
  * needs no coordination with the ingester.
  */
 
-// One run at a time. A reconnect storm would otherwise start several runs that
-// fetch the same ranges and race each other into the same ON CONFLICT.
-let running = false;
+// One run at a time, to stay under Binance's rate limit. A second trigger for the
+// SAME series is dropped; a different series waits its turn - skipping it would
+// leave that timeframe unrepaired until the next audit.
+const queued = new Set();
+let tail = Promise.resolve();
 
 const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
@@ -55,10 +58,16 @@ const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
  *
  * An empty table is neither: there is no grid to compare against, so it seeds a
  * fixed window of recent history instead.
+ *
+ * Nothing older than the retention horizon counts as missing. It would be pruned
+ * as soon as it was inserted.
  */
 const findMissing = async (symbol, interval, intervalMs, limit) => {
   const { rows: [bounds] } = await pool.query(SQL_CANDLE_BOUNDS, [symbol, interval]);
   const newestClosed = latestClosedOpenTime(intervalMs);
+  const horizon = RETENTION_ENABLED
+    ? retentionHorizon(newestClosed, intervalMs, retentionFor(interval))
+    : 0;
 
   if (!bounds || bounds.total === 0) {
     const start = newestClosed - (COLD_START_CANDLES - 1) * intervalMs;
@@ -67,7 +76,7 @@ const findMissing = async (symbol, interval, intervalMs, limit) => {
       missing.push(t);
     }
 
-    return { missing, reason: 'cold start', bounds: null };
+    return { missing, reason: 'cold start', bounds: null, horizon };
   }
 
   const { rows: interior } = await pool.query(SQL_FIND_INTERIOR_GAPS, [
@@ -75,23 +84,21 @@ const findMissing = async (symbol, interval, intervalMs, limit) => {
     interval,
     intervalMs,
     limit,
+    horizon,
   ]);
-
-  const missing = interior.map((row) => Number(row.open_time));
 
   // The trailing gap is generated here, not in SQL: the expected grid stops at
   // the newest row that exists, so only this side knows what time it is now.
-  // Bounded as well - a server down for a year would otherwise build a
-  // half-million-element array to describe a hole one run cannot fill anyway.
-  for (
-    let t = bounds.newest + intervalMs;
-    t <= newestClosed && missing.length < limit;
-    t += intervalMs
-  ) {
-    missing.push(t);
-  }
+  const trailing = trailingGap({ newest: Number(bounds.newest), newestClosed, intervalMs, horizon, limit });
 
-  return { missing, reason: 'gap scan', bounds };
+  // Interior rows arrive newest first. Both halves end up ascending, and the
+  // limit always drops the oldest.
+  const missing = [
+    ...interior.map((row) => Number(row.open_time)).reverse(),
+    ...trailing,
+  ].slice(-limit);
+
+  return { missing, reason: 'gap scan', bounds, horizon };
 };
 
 /** Fetch one chunk and insert it; returns how many rows were genuinely new. */
@@ -103,12 +110,12 @@ const fillChunk = async (symbol, interval, chunk) => {
     endTime: chunk.end,
   });
 
-  let inserted = 0;
+  if (klines.length === 0) return { fetched: 0, inserted: 0 };
 
-  for (const kline of klines) {
-    const result = await pool.query(SQL_INSERT_CANDLE, restKlineToRow(kline, symbol, interval));
-    if (result.rowCount > 0) inserted += 1;
-  }
+  const { rowCount: inserted } = await pool.query(
+    SQL_INSERT_CANDLES,
+    restKlinesToColumns(klines, symbol, interval)
+  );
 
   return { fetched: klines.length, inserted };
 };
@@ -116,13 +123,22 @@ const fillChunk = async (symbol, interval, chunk) => {
 /**
  * @returns {Promise<{skipped?: boolean, missing: number, inserted: number, deferred: number}>}
  */
-export const runBackfill = async ({ symbol = SYMBOL, interval = INTERVAL } = {}) => {
-  if (running) {
-    console.log(`${LOG_BACKFILL} already running - skipping this trigger`);
-    return { skipped: true, missing: 0, inserted: 0, deferred: 0 };
+export const runBackfill = ({ symbol = SYMBOL, interval = INTERVAL } = {}) => {
+  const key = `${symbol} ${interval}`;
+
+  if (queued.has(key)) {
+    console.log(`${LOG_BACKFILL} ${key} already queued - skipping this trigger`);
+    return Promise.resolve({ skipped: true, missing: 0, inserted: 0, deferred: 0 });
   }
 
-  running = true;
+  queued.add(key);
+  const run = tail.then(() => repairSeries(symbol, interval)).finally(() => queued.delete(key));
+  tail = run.catch(() => {});
+  return run;
+};
+
+/** The work behind runBackfill. Never rejects. */
+const repairSeries = async (symbol, interval) => {
   const startedAt = Date.now();
 
   try {
@@ -180,8 +196,6 @@ export const runBackfill = async ({ symbol = SYMBOL, interval = INTERVAL } = {})
     // the next reconnect tries again.
     console.error(`${LOG_BACKFILL} failed:`, err.message);
     return { missing: 0, inserted: 0, deferred: 0, error: err.message };
-  } finally {
-    running = false;
   }
 };
 
@@ -190,7 +204,7 @@ export const inspectGaps = async ({ symbol = SYMBOL, interval = INTERVAL } = {})
   const intervalMs = intervalToMs(interval);
   // Scanned with the diagnostic ceiling, not the per-run one, so the number
   // reported is the real backlog rather than what a single run would fetch.
-  const { missing, bounds } = await findMissing(symbol, interval, intervalMs, GAP_SCAN_LIMIT);
+  const { missing, bounds, horizon } = await findMissing(symbol, interval, intervalMs, GAP_SCAN_LIMIT);
 
   return {
     symbol,
@@ -200,11 +214,10 @@ export const inspectGaps = async ({ symbol = SYMBOL, interval = INTERVAL } = {})
     newest: bounds ? bounds.newest : null,
     missing: missing.length,
     expected: bounds
-      ? countCandlesBetween(bounds.oldest, latestClosedOpenTime(intervalMs), intervalMs)
+      ? countCandlesBetween(Math.max(Number(bounds.oldest), horizon), latestClosedOpenTime(intervalMs), intervalMs)
       : 0,
   };
 };
-
 
 /**
  * Repair every active timeframe, one after another.
