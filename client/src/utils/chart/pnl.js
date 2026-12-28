@@ -26,12 +26,12 @@ export const toPnlSeries = (trades) => {
   return [...byTime.entries()].map(([time, value]) => ({ time, value }));
 };
 
-/** Markers for the candle chart, derived from persisted trades. */
+/** Markers for the candle chart. A short opens with a SELL and closes with a BUY. */
 export const toTradeMarkers = (trades, intervalMs) => {
   const toBar = (ms) => Math.floor(Number(ms) / intervalMs) * (intervalMs / MS_PER_SECOND);
 
   return [...trades].flatMap((trade) => [
-    { time: toBar(trade.opened_at), side: 'BUY' },
-    { time: toBar(trade.closed_at), side: 'SELL' },
+    { time: toBar(trade.opened_at), side: trade.side },
+    { time: toBar(trade.closed_at), side: trade.side === 'SELL' ? 'BUY' : 'SELL' },
   ]);
 };
