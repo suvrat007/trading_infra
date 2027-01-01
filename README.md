@@ -1,11 +1,34 @@
-# LowLatencyInfra
+<p align="center">
+  <img src="docs/assets/banner.png" alt="LowLatencyInfra: build, backtest and paper trade Bitcoin strategies on live prices">
+</p>
 
-A paper-trading platform for Bitcoin (BTCUSDT). Watch live prices from Binance,
-build a strategy without writing code, test it on years of history, then let it
-trade with simulated money.
+<h1 align="center">LowLatencyInfra</h1>
 
-![Live chart with indicators and the strategy builder](docs/screenshots/chart-and-strategy-builder.png)
+<p align="center">
+  Watch live Bitcoin prices, build a strategy without writing code, test it on<br>
+  years of history, then let it trade with simulated money.
+</p>
 
+<p align="center">
+  <img alt="Node.js 20+" src="https://img.shields.io/badge/Node.js%2020%2B-339933?style=flat-square&logo=nodedotjs&logoColor=white">
+  <img alt="React 19" src="https://img.shields.io/badge/React%2019-087EA4?style=flat-square&logo=react&logoColor=white">
+  <img alt="PostgreSQL" src="https://img.shields.io/badge/PostgreSQL-4169E1?style=flat-square&logo=postgresql&logoColor=white">
+  <img alt="C++" src="https://img.shields.io/badge/C%2B%2B-00599C?style=flat-square&logo=cplusplus&logoColor=white">
+  <img alt="ZeroMQ" src="https://img.shields.io/badge/ZeroMQ-DF0000?style=flat-square&logo=zeromq&logoColor=white">
+  <img alt="Vite" src="https://img.shields.io/badge/Vite-646CFF?style=flat-square&logo=vite&logoColor=white">
+</p>
+
+<p align="center">
+  <a href="#what-it-does">Features</a> ·
+  <a href="#a-quick-tour">Tour</a> ·
+  <a href="#how-it-works">How it works</a> ·
+  <a href="#run-it-yourself">Run it</a> ·
+  <a href="#limits">Limits</a>
+</p>
+
+![Demo: building a strategy, backtesting it, checking it on unseen data and paper trading it](docs/assets/demo.gif)
+
+> [!NOTE]
 > Simulated trading only. No real orders are ever sent, and nothing here is
 > investment advice.
 
@@ -23,7 +46,14 @@ trade with simulated money.
 
 ## A quick tour
 
-### 1. Backtest a strategy
+### 1. Build a strategy
+
+Pick indicators from dropdowns to say when to enter and when to exit. Turn any of
+them on to see them on the live chart.
+
+![Live chart with indicators and the strategy builder](docs/screenshots/chart-and-strategy-builder.png)
+
+### 2. Backtest a strategy
 
 Pick a saved strategy and run it. You get the return, the worst drop, the win
 rate and the costs paid. Every trade is marked on the price chart, next to a
@@ -33,7 +63,7 @@ comparison with simply buying and holding.
 
 A big return here proves little by itself. That is what the next step is for.
 
-### 2. Check that it is not just luck
+### 3. Check that it is not just luck
 
 Walk-forward testing picks the best settings on one stretch of history, then
 tests them on the stretch that follows, and repeats. In this run, an RSI strategy
@@ -41,14 +71,14 @@ averaged +4.37% on the data it was tuned on and -0.51% on data it had not seen.
 
 ![Walk-forward results, tuned versus unseen data](docs/screenshots/walk-forward.png)
 
-### 3. Paper trade it
+### 4. Paper trade it
 
 Open long and short positions at the live price and close each one separately.
 Open positions update as the price moves.
 
 ![Paper trading panel with an open position](docs/screenshots/paper-trading.png)
 
-### 4. Review the account
+### 5. Review the account
 
 The Account page lists every closed trade, charts the running profit and loss,
 and starts or stops the built-in strategies.
